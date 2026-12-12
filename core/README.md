@@ -61,9 +61,27 @@ All four page tools take `--size WxH` (default `1920x1080`, even numbers) and `-
 |---|---|
 | `core/lib.js` | seeded random `mulberry`, `hash`, `vnoise`, `clamp(x,a,b)`, `lerp(a,b,t)`, `seg(t,a,b)` (0→1 between a and b), easing on 0–1 (`ss(t)`, `eio(t)`, `eo(t)`, `ei(t)`, `back(t,s)`, `spring(t,k,z)`), `monotone`/`track` interpolation, envelope `env` |
 | `core/three/post.js` | three.js post: physical depth of field, GTAO, bloom, colour grade, 2× supersampling |
+| `core/physics/` | real rigid-body physics (Rapier), baked once and played back; see **Physics** below |
 | `core/post/crt.js` | WebGL2 CRT / VHS pass over a 2D canvas |
 | `core/fonts/` | Fredoka, Lilita One, IM Fell English, ZCOOL KuaiLe (OFL, [`fonts/OFL.md`](fonts/OFL.md)) as subsets; ZCOOL holds only ≈ 200 characters |
 | `core/assets/polyhaven/` | CC0 HDRIs and models (`SOURCES.md`) |
+
+## Physics
+
+Rapier (`@dimforge/rapier3d-compat`, a root dependency, WASM inside the JS) runs **once, in Node**, and writes a record; the film's page only plays the record, so `render(t)` stays stateless (TECHNIQUE.md §2). Never step Rapier inside `render(t)`, and don't use `react-three-rapier` (it needs React and a bundler, and a live stepper breaks random-access rendering).
+
+| Command / file | What it does |
+|---|---|
+| `node core/physics/bake.mjs <spec.mjs> [out.json]` | run the spec and write `trajectory.json`: `{fps, dur, impact, meta, frames[f][body] = [x,y,z,qx,qy,qz,qw], events, sim}`. `spec.mjs` is `export default { fps, dur, statics, bodies, actions, events }`, documented at the top of `bake.mjs`; `bake(spec)` can also be imported |
+| `core/physics/play.js` | page side: `loadBake(url)`, `applyPose(T, t, rigs, {hold})` (`hold: 2` = stop-motion on twos, `1` = every frame with slerp), `frameAt(T, t)`, `snap(T, t, hold)` (the time an event shows on screen) |
+| `core/physics/foley.py` | sound side: `load(path)`, `add_events(buf, T, hold=2, sounds={…})` puts the baked clacks, thumps and whooshes into your mix buffer, snapped to the picture |
+
+Rules the bake follows, learned the hard way:
+- **Calm solver, fast clock.** Rapier is tuned for metre-scale worlds with g ≈ 10; a tall stack at g = 620 studs/s² topples itself. The bake runs at `simGravity` (default 100) and plays K = √(gravity / simGravity) times faster, the same motion. Give velocities in film units; the bake converts.
+- **Let the set settle** before frame 0 (`settle`, default 0.5 s) and **hold a thrown body still** (`hold: true`) until its action releases it, or the wall moves before anything touches it.
+- **Leave a seam between neighbouring bricks** (a few hundredths) so colliders never overlap.
+- **Check before you render:** print the tilt or drift of the static-looking bodies up to the impact; it should be near zero. Same spec and seed give the same file (compare the JSON, or its md5).
+- Friction decides whether a stack scatters or only gets a hole punched in it; sweep it (a bake takes about a second) instead of guessing.
 
 ## Image generation
 
