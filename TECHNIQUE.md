@@ -134,6 +134,7 @@ Write an original score from the cue map, in the instruments of the style's soun
 
 - three.js r170 rendered headless through WebGL2 on the GPU; physical depth of field and GTAO from `core/three/post.js`, rendered at 2× and downsampled.
 - Lighting: soft area lights plus a Poly Haven HDRI at low intensity reads more "real" than bright ambient light.
+- Real rigid-body physics (a collapse, a pile, a roll): bake it with Rapier in Node, play the record back in `render(t)`: `core/physics/` (`core/README.md`, Physics). The same record gives the sound: collision events become the foley.
 - `core/three/post.js` is written for a perspective camera. For an orthographic camera swap `perspectiveDepthToViewZ` for `orthographicDepthToViewZ` in its depth pass, or the depth of field silently breaks.
 
 ## 10. Characters drawn in code
