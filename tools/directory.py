@@ -5,9 +5,10 @@
     python3 tools/directory.py <version> --into <dir>    then sync it into <dir> (a worktree of the `directory` branch);
                                                          <version> must be above the branch's, see MAINTAINING.md
 
-The directory edition is a self-contained plugin: the guides, every STYLE.md / style.json / DEMO.md and the core/
-tools travel inside the plugin, so nothing is cloned or fetched to tell the agent what to do. It leaves out the films,
-the demo sources and the big assets (see MAINTAINING.md, "Directory edition"). Only files tracked by git are copied.
+The directory edition is a self-contained plugin with two skills, `lemo-opuscar` and `lemo-script`: the guides, every
+STYLE.md / style.json / DEMO.md and the core/ tools travel inside the plugin, so nothing is cloned or fetched to tell the
+agent what to do. It leaves out the films, the demo sources and the big assets (see MAINTAINING.md, "Directory edition").
+Only files tracked by git are copied.
 The text changes below are checked: when a guide changes on main and a replacement no longer matches, the build stops.
 """
 import hashlib, json, os, re, shutil, subprocess, sys
@@ -54,13 +55,21 @@ SPDX-FileCopyrightText = "2026 Lemomo (LemoLab)"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = ["*.md", "skills/lemo-opuscar/*.md"]
+path = ["*.md", "skills/lemo-opuscar/*.md", "skills/lemo-script/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Lemomo (LemoLab)"
 SPDX-License-Identifier = "CC-BY-NC-4.0"
 '''
 
 SETUP_OLD = 'plugin/skills/lemo-opuscar/scripts/setup.sh'
+# the production-script skill ships as a second skill, skills/lemo-script/; the library's pointers to its repository path
+# are rewritten in order (the link first, the bare folder last), and the build stops if any edition file still names it
+SCRIPT_SKILL = 'plugin/skills/lemo-script'
+SCRIPT_REWRITES = [
+    ('[`plugin/skills/lemo-script/SKILL.md`](plugin/skills/lemo-script/SKILL.md)', 'the `lemo-script` skill (the second skill in this plugin)'),
+    ('$LIB/plugin/skills/lemo-script/SKILL.md', "the lemo-script skill's SKILL.md"),
+    ('plugin/skills/lemo-script/', "the lemo-script skill's folder/"),
+]
 EDGE_CONSENT = ('it sends the narration text to Microsoft, so in this edition use it only when the user asks for it '
                 'and agrees to that')
 
@@ -140,6 +149,13 @@ def tracked():
     return sorted(f for f in out.split('\0') if f and not any(f.startswith(d) for d in DROP))
 
 
+def tracked_script_skill():
+    out = subprocess.run(['git', '-C', ROOT, 'ls-files', '-z', '--', SCRIPT_SKILL], capture_output=True, text=True, check=True).stdout
+    files = sorted(f for f in out.split('\0') if f)
+    if f'{SCRIPT_SKILL}/SKILL.md' not in files: die(f'{SCRIPT_SKILL}/SKILL.md is not tracked by git (the lemo-script skill is missing)')
+    return files
+
+
 def write(rel, text):
     path = os.path.join(OUT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -162,8 +178,9 @@ def build(version):
             p = os.path.join(dirpath, n)
             if not n.endswith(('.md', '.txt', '.py', '.sh', '.mjs', '.js')): continue
             s = open(p, encoding='utf-8').read()
-            if SETUP_OLD in s:
-                open(p, 'w', encoding='utf-8').write(s.replace(SETUP_OLD, 'tools/setup.sh'))
+            t = s.replace(SETUP_OLD, 'tools/setup.sh')
+            for old, new in SCRIPT_REWRITES: t = t.replace(old, new)
+            if t != s: open(p, 'w', encoding='utf-8').write(t)
     for rel, old, new in EDITS:
         p = os.path.join(OUT, LIB, rel)
         s = open(p, encoding='utf-8').read()
@@ -176,6 +193,10 @@ def build(version):
         write(rel, open(os.path.join(src, name), encoding='utf-8').read().replace('{STYLES}', str(styles)).replace('{VERSION}', version))
     os.makedirs(os.path.join(OUT, 'skills/lemo-opuscar/scripts'), exist_ok=True)
     shutil.copy2(os.path.join(src, 'setup.sh'), os.path.join(OUT, 'skills/lemo-opuscar/scripts/setup.sh'))
+    for f in tracked_script_skill():
+        dst = os.path.join(OUT, 'skills/lemo-script', os.path.relpath(f, SCRIPT_SKILL))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(os.path.join(ROOT, f), dst)
     shutil.copy2(os.path.join(src, 'SECURITY.md'), os.path.join(OUT, 'SECURITY.md'))
     lic = open(os.path.join(ROOT, 'LICENSE'), encoding='utf-8').read()
     if lic.count(LICENSE_EDIT[0]) != 1: die('LICENSE: its opening lines changed (update LICENSE_EDIT in tools/directory.py)')
@@ -254,8 +275,11 @@ def check():
             if size >= 5 * 2**20: bad.append(f'{rel}: {size / 2**20:.1f} MiB (limit 5 MiB)')
             if size >= 256 * 2**10 and not n.endswith(('.jpg', '.jpeg', '.png', '.webp', '.svg', '.woff2', '.woff', '.ttf', '.otf')):
                 bad.append(f'{rel}: {size // 1024} KiB, not an image or font (over 256 KiB goes to a reviewer)')
-            if n.endswith(('.md', '.txt', '.py', '.sh', '.mjs', '.js', '.json')) and pat.search(open(p, encoding='utf-8').read()):
-                bad.append(f'{rel}: personal info or a local path')
+            if n.endswith(('.md', '.txt', '.py', '.sh', '.mjs', '.js', '.json', '.toml')):
+                s = open(p, encoding='utf-8').read()
+                if not n.endswith('.toml') and pat.search(s): bad.append(f'{rel}: personal info or a local path')
+                # the edition has no plugin/ folder: a pointer SCRIPT_REWRITES missed would dangle
+                if SCRIPT_SKILL in s: bad.append(f'{rel}: still names {SCRIPT_SKILL} (add a rewrite to SCRIPT_REWRITES in tools/directory.py)')
     if sum(len(ns) for _, _, ns in os.walk(OUT)) > 512: bad.append('more than 512 files')
     if bad: die('the directory edition fails a check:\n  ' + '\n  '.join(bad))
 
