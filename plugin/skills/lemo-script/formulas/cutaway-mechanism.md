@@ -105,7 +105,7 @@ Write in this order: the key picture first, then the hook, then the last line, t
 
 - New information every 2-3 s in the hook and every 3-5 s after. *synthesis*
 - A small answer every 7-10 s. *synthesis*
-- One "but" at 40-60 % of the running time. *synthesis*
+- One "but" in the second half, at about 55-75 % of the running time, before the answer (the §2 beat tables put it at 27-34 s of 45 s and 34-45 s of 60 s). *synthesis*
 - About 12 shots per 60 s; many more cuts than that tends to do worse, not better. *correlation*
 - Speed does not separate strong films from weak ones; progress does. Write lines with energy instead of speeding up the voice. *correlation*
 - For a film with silent pauses, about 2.0-2.5 words/s in Indonesian (about 90-110 words for 45 s, 120-150 for 60 s); don't copy English word counts into another language. *synthesis*
@@ -151,7 +151,7 @@ Copy these boxes into the script's **Checks**. The list is *synthesis*: reusable
 - [ ] The name label appears as the name is spoken, and the whole device is visible by 5 s.
 - [ ] The first mechanism shows by 10 s, after the name and the use are clear.
 - [ ] No greeting, logo, agenda, definition or "let's take a look".
-- [ ] A small answer every 7-10 s, and one "but" at 40-60 %.
+- [ ] A small answer every 7-10 s, and one "but" at about 55-75 %, before the answer.
 - [ ] Text stays in x 120-888, y 288-1248.
 - [ ] Type: condensed display face for hook, key words and numbers; one accent word; snap or scale entry on the beat; labels grow from their part on a leader; subtitles fixed, 2-5 words. No top-left text block with a wipe.
 - [ ] The hand model sheet was approved before any hand shot; every poor hand shot is cut.
