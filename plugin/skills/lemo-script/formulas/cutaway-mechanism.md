@@ -35,7 +35,7 @@ The second-by-second times are *synthesis*: no creator publishes timings like th
 | Core mechanism | 14-27 | One main mechanism, with 2-3 s silent while the picture talks |
 | "But…" | 27-34 | A new problem caused by the step before |
 | Answer | 34-41 | Cause and result in one picture |
-| Close | 41-45 | Whole device again, one practical takeaway, title and series card, last frame flows into frame 0 (section 10) |
+| Close | 41-45 | 4 s from the end of the last answer line: whole device again, one practical takeaway, title and series card held the whole 4 s, last frame flows into frame 0 (section 10) |
 
 **60 s**
 
@@ -47,7 +47,7 @@ The second-by-second times are *synthesis*: no creator publishes timings like th
 | Core mechanism | 17-34 | One main mechanism, with 2-3 s silent |
 | "But…" | 34-45 | A new problem caused by the step before |
 | Answer | 45-55 | Cause and result in one picture |
-| Close | 55-60 | As above, 3-4 s after the last answer line |
+| Close | 55-60 | As above, 5 s from the end of the last answer line; the card holds at least 4 s of it |
 
 Write in this order: the key picture first, then the hook, then the last line, then the middle. *creator advice*
 
@@ -81,7 +81,7 @@ Write in this order: the key picture first, then the hook, then the last line, t
 
 - 2-3 moments where human hands use the device, drawn in the style's own line: load it, set it (turn a knob, press a button), empty or clean it. *user judgement*
 - One hand moment before 10 s, in the promise and use beat; the rest where they answer "so what do I do?", usually near the answer or the close. *synthesis*
-- A hand model sheet (grip, press, pull, pour) is approved before any shot uses hands. A poor hand shot is cut and replaced by the device alone, not shipped. *user judgement*
+- A hand model sheet (grip, press, pull, pour) is drawn in the Look step and approved by the user before production; no shot uses hands until then. A poor hand shot is cut and replaced by the device alone, not shipped. *user judgement*
 
 ## 7. Full-bleed vertical framing
 
@@ -112,9 +112,9 @@ Write in this order: the key picture first, then the hook, then the last line, t
 - Each sentence has its own picture. Technical names for components (not the device's own name) come after the part is visible, or not at all. *synthesis*
 - Each beat gets its own sound; lower the music under dense explanation and drop it just before the key moment. *synthesis*
 
-## 10. Close, 3-4 s, back to frame 0
+## 10. Close, 4-5 s, back to frame 0
 
-- The close runs 3-4 s after the answer; no hard cut after the last line. *user judgement*
+- The close runs 4-5 s, measured from the end of the last answer line; no hard cut after the last line. The title and series card holds at least 4 s inside it (`$LIB/DIRECTOR.md` §7), so it lands within the close's first second and shares the frame with the pull-back and the takeaway. *user judgement*; the length follows the library's title-card rule
 - The cut-away closes or the camera pulls back until the whole device is visible again, like a product shot. *synthesis*
 - One practical takeaway line for the viewer (section 5), not a summary of the steps. *creator advice*
 - A short title and series card in the display type; no long subscribe call. *synthesis*
@@ -154,9 +154,9 @@ Copy these boxes into the script's **Checks**. The list is *synthesis*: reusable
 - [ ] A small answer every 7-10 s, and one "but" at about 55-75 %, before the answer.
 - [ ] Text stays in x 120-888, y 288-1248.
 - [ ] Type: condensed display face for hook, key words and numbers; one accent word; snap or scale entry on the beat; labels grow from their part on a leader; subtitles fixed, 2-5 words. No top-left text block with a wipe.
-- [ ] The hand model sheet was approved before any hand shot; every poor hand shot is cut.
+- [ ] The user approved the hand model sheet (Look step) before production; every poor hand shot is cut.
 - [ ] Full-bleed vertical: the picture fills top to bottom, no horizontal band with empty space above and below; tall parts are followed by a pull back or vertical pan.
-- [ ] Close of 3-4 s: whole device, one takeaway line, title and series card, last frame flows into frame 0.
+- [ ] Close of 4-5 s from the end of the last answer line: whole device, one takeaway line, title and series card held at least 4 s, last frame flows into frame 0.
 
 ## 12. Limits
 

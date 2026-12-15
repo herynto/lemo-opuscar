@@ -49,13 +49,13 @@ Write `TREATMENT.md` before drawing anything, and before you open the style's `D
 2. **Logline and arc**: one sentence, then setup → turn → ending.
 3. **Benchmark**: learn / don't learn (section 2).
 4. **Shot list and beat sheet**: in `SCRIPT.md`, written after the treatment with the `lemo-script` skill (AGENTS.md, Workflow).
-5. **Cue map**: tempo, bar grid, instrumentation per section, and on which beat every cut, key action and subtitle lands.
+5. **Cue map**: tempo, bar grid, instrumentation per section, and the beat each section starts on. Where each cut, key action and subtitle lands is not set here: `SCRIPT.md`'s timecodes place them on this grid (4b).
 6. **Sound design table**: for each section, the ambience bed, the main foley and the music state.
 7. **Subtitle and title design**: the type is part of the style.
 
 ### 4b. The script
 
-Every film gets a shot-by-shot `SCRIPT.md`, written with the `lemo-script` skill (or the user's own script, checked by it). Its timecodes sit on the cue map's grid. The user's approval is mandatory before the look frames, unlike the storyboard. Any later change goes back into the script.
+Every film gets a shot-by-shot `SCRIPT.md`, written with the `lemo-script` skill (or the user's own script, checked by it). Its timecodes sit on the cue map's grid and are the one place where each cut, key action and subtitle is timed. The user's approval is mandatory before the look frames, unlike the storyboard. Any later change goes back into the script first: narration, on-screen text, facts or structure need the user's approval again (a new `Approved:` date), while timing-only nudges keep it and are listed at delivery (§11).
 
 ## 5. Prove the look
 
@@ -78,7 +78,7 @@ Render 6–9 key shots with the real drawing code, tiled into one sheet (`core/r
 
 ## 7. Rhythm: the music grid comes first
 
-- Write the cue map before animating. The picture locks to the grid, and a script checks every cue (TECHNIQUE.md §3).
+- Write the cue map before animating, and time every cut, key action and subtitle in `SCRIPT.md` on its grid (4b). The picture locks to the grid, and a script checks every cue (TECHNIQUE.md §3).
 - **Vary the pace**: alternate fast and slow, include one clear acceleration or deceleration, and give the audience one breath (a long take or a held pause). A film at one even speed has failed.
 - One action, one sound, one cut, but don't cut on every beat. Leave time to see.
 - **Pace for the viewer, not the clock**:

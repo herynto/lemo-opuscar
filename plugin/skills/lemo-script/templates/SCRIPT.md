@@ -26,7 +26,7 @@ Speech rate: <n> words/s (or chars/s), <source: assumption | measured from recor
 ## Shots
 
 <!-- Copy this block once per shot, in order. Every field is present in every block: a field may say `none`, never be missing.
-     Timecodes sit on the treatment's cue-map bar grid. Composition or Visual says why the shot is framed this way. -->
+     Timecodes sit on the treatment's cue-map bar grid; they are the only timing of each cut, key action and subtitle. Composition or Visual says why the shot is framed this way. -->
 
 ### Shot 01 · <name>
 

@@ -85,7 +85,7 @@ Capture is fast because of **JPEG screenshots**, **one browser per worker** and 
 
 ## 3. One timeline drives everything
 
-Keep sections, tempo, beats and hit points in one file (`timeline.js`). Export it to JSON and let the score, the mixer, the subtitles and the checks read the same numbers:
+Keep sections, tempo, beats and hit points in one file (`timeline.js`): sections and tempo from the treatment's cue map, hit points (cuts, key actions, subtitles) from `SCRIPT.md`'s timecodes, so a change goes into `SCRIPT.md` first. Export it to JSON and let the score, the mixer, the subtitles and the checks read the same numbers:
 
 ```js
 export const SECS = [{ id: 'chase', t: 12.0, bpm: 144, beats: 12 }, ...];
