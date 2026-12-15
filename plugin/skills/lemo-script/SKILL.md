@@ -57,7 +57,7 @@ Run on every script before the approval stop; results go into the script's **Che
 | On-screen text readable | each text held at least letters ÷ 15 + 1.5 s (Latin) or characters ÷ 4.5 + 1.5 s (CJK) after it lands; subtitles at least 1.8 s and spoken length + 0.6 s; a title card at least 4 s (`$LIB/DIRECTOR.md` §7) |
 | Subject named early | the device or subject is spoken and on screen in the first 5 s (formula §4) |
 | Practical use early | what it is for is said by 10 s (formula §5) |
-| Hook | something visible and specific in the first 3 s, frame 0 already moving (formula §3) |
+| Hook | with a formula, its hook rule governs (cutaway-mechanism §3: a visible contrast with stakes in 0-3 s, frame 0 already moving); without one, something visible and specific in the first 3 s, frame 0 already moving |
 | Every shot has a reason | Composition or Visual says why (`$LIB/DIRECTOR.md` §8) |
 | Closing beat | a planned close exists, not a hard cut after the last line (formula §10) |
 | Fields complete | every shot has all thirteen fields |
