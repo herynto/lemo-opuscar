@@ -48,11 +48,14 @@ Write `TREATMENT.md` before drawing anything, and before you open the style's `D
 1. **Three candidate structures**, a few lines each (for example: a single journey, a before/after, a countdown, a list that turns), then the one you chose and why. Choose the opening image, the ending and the shape of the score from the topic too; the first idea that comes to mind for a style is usually its cliché.
 2. **Logline and arc**: one sentence, then setup → turn → ending.
 3. **Benchmark**: learn / don't learn (section 2).
-4. **Shot list**: for every shot, the framing (wide / full / medium / close / insert), angle, camera move (push, pull, pan, track, crane, zoom), duration, and **why** it is shot that way.
-5. **Beat sheet**, second by second.
-6. **Cue map**: tempo, bar grid, instrumentation per section, and on which beat every cut, key action and subtitle lands.
-7. **Sound design table**: for each section, the ambience bed, the main foley and the music state.
-8. **Subtitle and title design**: the type is part of the style.
+4. **Shot list and beat sheet**: in `SCRIPT.md`, written after the treatment with the `lemo-script` skill (AGENTS.md, Workflow).
+5. **Cue map**: tempo, bar grid, instrumentation per section, and on which beat every cut, key action and subtitle lands.
+6. **Sound design table**: for each section, the ambience bed, the main foley and the music state.
+7. **Subtitle and title design**: the type is part of the style.
+
+### 4b. The script
+
+Every film gets a shot-by-shot `SCRIPT.md`, written with the `lemo-script` skill (or the user's own script, checked by it). Its timecodes sit on the cue map's grid. The user's approval is mandatory before the look frames, unlike the storyboard. Any later change goes back into the script.
 
 ## 5. Prove the look
 
@@ -116,6 +119,7 @@ Render 6–9 key shots with the real drawing code, tiled into one sheet (`core/r
 - Run the review loop (TECHNIQUE.md §8): contact sheets, 0.2 s strips of key actions, one full-speed viewing with sound.
 - **One fix round.** Fix everything the review and the checks below find in one round, then check once more. Small fixes that second check turns up (a level, a frame) belong to the same round; anything bigger, tell the user in one line when you deliver. The user's notes after delivery are new rounds: change only what they ask.
 - **Not the demo again.** After the treatment, read `DEMO.md` and compare: structure, opening, signature shot, camera path, score shape, ending. At least four of the six must differ; rethink the ones that match. Before delivery, put your contact sheet next to the demo poster (`styles/<slug>/poster.jpg`) as a last check.
+- Picture, voice and text match the approved `SCRIPT.md`; any change made during production is listed when you deliver.
 - Voice: every line transcribes back correctly (speech-to-text check). For Chinese, one misheard character in a short line is normal: listen, and if it is right, let the check expect what the model heard (TECHNIQUE.md §4).
 - Loudness about −14 LUFS; no black frames, no NaN frames; subtitles in sync and not covering key action.
 - Every row of the sound design table is actually in the mix.
@@ -127,6 +131,7 @@ Render 6–9 key shots with the real drawing code, tiled into one sheet (`core/r
 - `<name>.mp4` (24 fps unless `STYLE.md` sets another rate, about −14 LUFS) and `poster.jpg`;
 - `<name>.srt`, when the film has narration, dialogue or subtitles; when the subtitles are burned into the picture, `subtitles_<lang>.srt` instead (desktop players load a `.srt` named like the video on top of the picture, so every line would show twice);
 - `TREATMENT.md`;
+- `SCRIPT.md` (as approved, plus any production-time change noted);
 - `CREDITS`: every third-party asset in the film (sample libraries, music, fonts, images, the voice engine) with its source and licence (TECHNIQUE.md §11);
 - the source, with a one-command `build.sh` (TECHNIQUE.md §2).
 

@@ -10,6 +10,7 @@ This repository is a library of film styles. Each style has a `styles/<slug>/STY
 | Directing: story, sound, rhythm, camera, maps, checks, delivery | [`DIRECTOR.md`](DIRECTOR.md) |
 | Building: install, pages, voice, music, mix | [`TECHNIQUE.md`](TECHNIQUE.md) |
 | Tool commands and flags | [`core/README.md`](core/README.md) |
+| Writing or checking the production script | [`plugin/skills/lemo-script/SKILL.md`](plugin/skills/lemo-script/SKILL.md) |
 | The user wants to change a style and keep it as their own, or make their own style from a blank page, or names a style in `~/lemo-my-styles/` | [`MY-STYLES.md`](MY-STYLES.md) |
 | Adding a style to the library (owner only) | [`MAINTAINING.md`](MAINTAINING.md) |
 
@@ -75,6 +76,7 @@ All 99 styles · 全部风格:
    - whether they have material of their own: a voice recording or a preferred voice, music, photos, logos, fonts, and for a style built from real material, their own data or scans;
    - the film's language, if it isn't obvious (default: the language they write in or chose, for voice and subtitles);
    - whether they want to review a storyboard first (default: no);
+   - whether they have a script of their own (a production script or narration they wrote): the `lemo-script` skill then checks it instead of writing one;
    - anything missing on their machine: before you ask, run `sh plugin/skills/lemo-opuscar/scripts/setup.sh` from the library root (no arguments: it takes seconds and lists every missing system tool at once) and include what it reports. Start `… setup.sh deps` (core only) in the background, if it isn't already running: it takes a few minutes the first time. Add the voice and music tiers later, only if the film needs them (TECHNIQUE.md §1);
    - for a style marked ✦, how they will make the images, but only when the image check below fails.
 
@@ -82,10 +84,11 @@ All 99 styles · 全部风格:
 
    Skip what their request already answers. Wait for the reply, fill every other gap with a sensible default, sum up the brief in a few lines and start. Don't come back with more questions.
 2. **Treatment.** Write `TREATMENT.md` in the project folder (DIRECTOR.md §4), before you open the demo (an Edit & Documentary style gathers its material first: **Treatment first** above).
-3. **Look.** Render style frames or a model sheet with the real drawing code and check them against `STYLE.md` (DIRECTOR.md §5).
-4. **Storyboard, only if the user asked for it** (DIRECTOR.md §5). **Stop and wait for approval.** Otherwise don't stop.
-5. **Produce.** Voice → check → score (can run in parallel) → animation → mix → render (TECHNIQUE.md).
-6. **Self-check and deliver** (DIRECTOR.md §11).
+3. **Script.** Write `SCRIPT.md` with the `lemo-script` skill, or check the user's own. **Stop and wait for approval**, for every film.
+4. **Look.** Render style frames or a model sheet with the real drawing code and check them against `STYLE.md` (DIRECTOR.md §5).
+5. **Storyboard, only if the user asked for it** (DIRECTOR.md §5). **Stop and wait for approval.** Otherwise don't stop.
+6. **Produce.** Voice → check → score (can run in parallel) → animation → mix → render (TECHNIQUE.md).
+7. **Self-check and deliver** (DIRECTOR.md §11).
 
 Report progress in the user's language. If a step fails, read the error, fix the cause and retry; go back to the user only for a decision or something only they can provide.
 
@@ -94,7 +97,7 @@ Report progress in the user's language. If a step fails, read the error, fix the
 Every film, test render or style experiment runs its heavy work in subagents when your tool has them. The main session directs: it writes briefs, reads short reports and small stills, judges, and talks to the user. A film's reading, code and render logs would otherwise fill the main session long before the film is done.
 
 - **Hand off:** research (the style's `STYLE.md` fit, a library's API, the render pipeline), building the page, bakes, renders, determinism checks, contact sheets, and each fix round.
-- **Keep in the main session:** the brief questions, the storyboard stop and every other decision that is the user's (**Workflow** above), and your verdict on the result.
+- **Keep in the main session:** the brief questions, the script approval, the storyboard stop and every other decision that is the user's (**Workflow** above), and your verdict on the result.
 - **Brief each subagent to stand alone:** library root and project folder as absolute paths, the files to read first (`STYLE.md`, TECHNIQUE.md, core/README.md), the rules it must keep (don't edit `core/` or `styles/`, `render(t)` pure, no stray processes), exactly what to produce, and a capped report (about 20 lines: output paths, how it checked, honest flaws).
 - **Judge from small stills, not the video:** ask for a contact sheet split into a few JPEGs of 4 frames each (about 480 px wide per frame, quality ~60), plus a crop sheet at full resolution for the moments where detail matters. Read those; never pull full-resolution frames or logs into the main session.
 - **Fix rounds go to a fresh subagent:** give it the project folder, the problems you saw, and ask it to find and fix the cause (file:line in its report), re-run the determinism check, re-render and remake the stills. Don't resume the builder that made the problem.
