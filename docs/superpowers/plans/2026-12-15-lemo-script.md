@@ -20,7 +20,7 @@
 - Shipped files must stand alone: they must not cite git-ignored files (`films/…`, `films/_research/…`) or agent memory notes. Those are sources for the author of this plan's tasks only. The spec's own citations of them stay in the spec.
 - The four `EDITS` anchors in `tools/directory.py` must still match exactly once: `AGENTS.md:14` (EDITS `:69`), `AGENTS.md:34` (EDITS `:71`), `DIRECTOR.md:19` (EDITS `:74`), `DIRECTOR.md:118` (EDITS `:78`). Do not reword those lines.
 - Every task ends with a commit whose message ends with a blank line, then `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Never push.
-- Directory build output goes to `.release/directory/` (git-ignored, `.gitignore:50`); remove it with `rm -rf .release/directory` after each check. Dry-run output goes under `films/_scratch/` (git-ignored by `/films/`, `.gitignore:86`).
+- Directory build output goes to `.release/directory/` (git-ignored, `.gitignore:50`); remove it with `rm -rf .release/directory` after each check. Dry-run output goes under `films/_scratch/` (git-ignored by `/films/`, `.gitignore:86`). Everything under `films/` exists only in the main checkout, not in a fresh worktree: an executor working in a worktree reads `films/…` sources and writes `films/_scratch/` through the main checkout's absolute path.
 - Baseline (checked before writing this plan): `python3 tools/release.py check` ends with `✓ no files over 5 MB, no local paths, no secrets…` and prints many `! <slug>: no film …mp4 here` warnings, which are expected locally. `python3 tools/directory.py 1.1.0` ends with `✓ directory edition 1.1.0: 367 files…`. `claude plugin validate plugin/` passes with warnings; the built edition passes.
 
 ## Review Focus
@@ -47,7 +47,7 @@
 - [ ] **Step 3: Leave out** view counts of named videos, dehumidifier-specific advice, the private style name `cutaway-mechanism-vertical`, any path into `films/`, and any memory-note name. Cite the research only as "an internal research review (2026)" in the Limits section.
 - [ ] **Step 4: Verify.**
   - `grep -cE '^## (1[0-2]|[1-9])\. ' plugin/skills/lemo-script/formulas/cutaway-mechanism.md` → `12`
-  - `grep -nE 'films/|_research|/Users/|~/|memory|cutaway-mechanism-vertical|Opus|LemoLab' plugin/skills/lemo-script/formulas/cutaway-mechanism.md` → no output
+  - `grep -nE 'films/|_research|/Users/|~/|memory|cutaway-mechanism-vertical|Opus 5\.5|LemoLab' plugin/skills/lemo-script/formulas/cutaway-mechanism.md` → no output
   - `grep -c '\- \[ \]' plugin/skills/lemo-script/formulas/cutaway-mechanism.md` → at least 10
   - `python3 tools/release.py check 2>&1 | grep -E 'lemo-script|✗|✓'` → only the `✓ no files over 5 MB…` line (run after `git add`, since the check reads what git would commit).
 - [ ] **Step 5: Commit** `plugin/skills/lemo-script/formulas/cutaway-mechanism.md` with message `feat(lemo-script): add the cutaway-mechanism script formula`.
@@ -64,14 +64,14 @@
 
 - [ ] **Step 1: Write `templates/SCRIPT.md`** following the spec's "Template outline" block, in that order and with those labels. Decisions beyond the outline:
   - The header line also records `Speech rate: <n> words/s (or chars/s), <source: assumption | measured from recording>`.
-  - `## Production Setup` keeps the outline's items as bullet labels; Colour language is a two-column table `| Element | Colour |`.
+  - `## Production Setup` keeps the outline's items as bullet labels, including `Visual method` (how the chosen style draws the film; the reference's live-action/3D line maps here); Colour language is a two-column table `| Element | Colour |`.
   - `## Shots` holds one example block `### Shot 01 · <name>` with every field present and a placeholder; a comment line says to copy it per shot and that a field may say `none` but never be missing.
   - `## Summary` uses exactly the columns `| Timing | Duration | VO | Visual | Shot / Angle / Move | Zoom & Light | On-screen text |`, and a comment that it is built from the shot blocks, never written separately (same for Notes for editor).
   - `## Notes for editor` has three sub-bullets: Pacing and transitions, SFX moments (by timecode), Continuity.
   - `## Script → In this style` uses `| Direction in the script | Shots | In this style (STYLE.md §) |`.
   - `## Checks` is a table `| Check | Result | Evidence |` pre-filled with the nine check names from the spec's "Checks" table, in its order, Result column `pass / fail / n/a`; below it a line saying subject/use/hook are `n/a` with a one-line reason for a non-explainer film; then `### Formula checklist` with a comment "paste the formula's checklist here, or write `none`"; then `### Known flaws` for checks that cannot pass.
   - No paths into `films/`, no example content from any real film.
-- [ ] **Step 2: Write `SKILL.md`**, under 120 lines. Frontmatter `name: lemo-script`; `description` in one paragraph that triggers on "write the script", "production script", "naskah", "shot list", "storyboard script", and on lemo-opuscar's Workflow step 3 (Script), and says it is not for building or rendering the film. Body sections, in this order, carrying the spec's "SKILL.md behaviour" content:
+- [ ] **Step 2: Write `SKILL.md`**, under 120 lines. Frontmatter `name: lemo-script`; `description` in one paragraph that triggers on "write the script", "production script", "naskah", "shot list", and on lemo-opuscar's Workflow step 3 (Script), and says it is not for building or rendering the film. Body sections, in this order, carrying the spec's "SKILL.md behaviour" content:
   1. **Where things are**: the library root is `$LIB` (the path the lemo-opuscar skill's setup prints; in a clone, the repo root); this skill's `templates/` and `formulas/` are in this skill's own folder. Never write a path to this skill's folder into a film.
   2. **When it runs**: Workflow step 3, after `TREATMENT.md`, before Look; or on its own when the user asks for a script.
   3. **Reads**: the spec's five items, with library files as `$LIB/DIRECTOR.md` §7 and the style's `STYLE.md`; not `DEMO.md`. Formula choice: a device or mechanism explainer → `formulas/cutaway-mechanism.md`; otherwise `none`, named in the header.
@@ -85,12 +85,12 @@
   - `wc -l < plugin/skills/lemo-script/SKILL.md` → under 120
   - `head -4 plugin/skills/lemo-script/SKILL.md` shows `name: lemo-script`
   - `for f in 'Timecode' 'Duration' 'Shot type' 'Angle' 'Lens' 'Movement' 'Composition' 'Lighting' 'Visual' 'Transition' 'Narration (VO)' 'On-screen text' 'Sound/SFX'; do grep -qF "$f" plugin/skills/lemo-script/templates/SCRIPT.md || echo "missing $f"; done` → no output
-  - `grep -rnE 'films/|_research|/Users/|Opus|LemoLab' plugin/skills/lemo-script/` → no output
-  - `claude plugin validate plugin/` → `✔ Validation passed` (warnings allowed, as at baseline); `ls plugin/skills` → `lemo-opuscar lemo-script`
+  - `grep -rnE 'films/|_research|/Users/|Opus 5\.5|LemoLab' plugin/skills/lemo-script/` → no output
+  - `claude plugin validate plugin/` → `✔ Validation passed` (warnings allowed, as at baseline) and its `❯ skills:` line names both `lemo-opuscar` and `lemo-script`; `ls plugin/skills` → `lemo-opuscar lemo-script`
 - [ ] **Step 4: Dry run** (Success criteria 2-5). In a fresh subagent that has read only `plugin/skills/lemo-script/SKILL.md` and what it points to, run the skill for "how an air fryer works", style Color-Coded Mechanism (`styles/precise-mechanism/STYLE.md`), Indonesian, 9:16, about 50 s, using `films/air-fryer/TREATMENT.md` as the treatment. Output: `films/_scratch/lemo-script-dryrun/SCRIPT.md` (copy the treatment there first). Skip the approval stop; everything up to it must be done.
 - [ ] **Step 5: Compare** (read-only references, git-ignored: `films/dehumidifier-60s/SCRIPT.md`, `films/air-fryer/SCRIPT.md`). Pass when all hold:
-  - every Production Setup item of the reference (`films/dehumidifier-60s/SCRIPT.md:8-15`: format, tone, visual method, lighting, audio), every column of its table (`:19`) and every editor-note type (`:30-33`: pacing/transitions, SFX by timecode, continuity) has a filled counterpart;
-  - every `### Shot` block has all thirteen fields, each non-empty (`none` allowed): count `### Shot` blocks, then for each label above `grep -c` must equal that count;
+  - every Production Setup item of the reference (`films/dehumidifier-60s/SCRIPT.md:2-15`: target duration, format, tone at `:2-4`; visual method, lighting, audio at `:8-15`), every column of its table (`:19`) and every editor-note type (`:30-34`: pacing/transitions at `:31`, SFX by timecode at `:32-33`, continuity at `:34`) has a filled counterpart;
+  - every `### Shot` block has all thirteen fields, each non-empty (`none` allowed): count `### Shot` blocks, then, inside the `## Shots` section only (`sed -n '/^## Shots/,/^## Summary/p'`), count each label in its field syntax as written in the template (e.g. `**Visual:**`), which must equal the block count; a bare `grep -c` over the whole file over-counts because the Summary header and Production Setup reuse `Duration`, `Visual`, `Angle`, `Lighting` and `On-screen text`;
   - the Checks table has a result in every row, and the formula's name, use and hook checks pass; the formula checklist is pasted and ticked;
   - shot type, angle, lens, lighting, transition and sound are present per shot (what `films/air-fryer/SCRIPT.md:7-17` lacked);
   - the `Script → In this style` table has a row for every lens, light, move and transition value used in the shots.
@@ -101,12 +101,12 @@
 
 **Files:**
 - Modify: `AGENTS.md:5-14` (routing table), `:73-77` (Brief), `:84-88` (Workflow), `:97` (Subagents)
-- Modify: `DIRECTOR.md:44-55` (§4), new §4b after `:55`, `:114-123` (§11)
+- Modify: `DIRECTOR.md:44-55` (§4), new §4b after `:55`, `:114-131` (§11, incl. the Deliver list)
 - Modify: `plugin/skills/lemo-opuscar/SKILL.md:12` (step 3)
 
 **Interfaces:**
 - Consumes: the skill name `lemo-script` and file `SCRIPT.md` from Task 2.
-- Produces: the exact link text Task 4 rewrites: in `AGENTS.md` the routing row `| Writing or checking the production script | [`plugin/skills/lemo-script/SKILL.md`](plugin/skills/lemo-script/SKILL.md) |`. Everywhere else in the library guides, name the skill as "the `lemo-script` skill" without a path, so the routing row is the only place the path appears in `AGENTS.md` and `DIRECTOR.md`.
+- Produces: the exact link text Task 4 rewrites: in `AGENTS.md` the routing row ``| Writing or checking the production script | [`plugin/skills/lemo-script/SKILL.md`](plugin/skills/lemo-script/SKILL.md) |``. Everywhere else in the library guides, name the skill as "the `lemo-script` skill" without a path, so the routing row is the only place the path appears in `AGENTS.md` and `DIRECTOR.md`.
 
 - [ ] **Step 1: `AGENTS.md`.**
   - Routing table: insert the row above after the `Tool commands and flags` row (`:12`), so the owner-only row (`:14`, an EDITS anchor) stays last and unchanged.
@@ -118,6 +118,7 @@
   - §4: items 4 and 5 (`:51-52`) become one item 4: "**Shot list and beat sheet**: in `SCRIPT.md`, written after the treatment with the `lemo-script` skill (AGENTS.md, Workflow)." Renumber Cue map, Sound design table, Subtitle and title design to 5, 6, 7. The cue map text is unchanged.
   - Add `### 4b. The script` after §4's list, before `## 5. Prove the look`: three or four sentences: every film gets a shot-by-shot `SCRIPT.md` written with the `lemo-script` skill (or the user's own, checked by it); its timecodes sit on the cue map's grid; the user's approval is mandatory before the look frames, unlike the storyboard; any later change goes back into the script. Section numbers 5-13 unchanged.
   - §11: add a bullet after the "Not the demo again" bullet (`:118`, an EDITS anchor, unchanged): "Picture, voice and text match the approved `SCRIPT.md`; any change made during production is listed when you deliver."
+  - §11 **Deliver** list: add a bullet `` `SCRIPT.md` (as approved, plus any production-time change noted); `` right after the `` `TREATMENT.md`; `` bullet (`:129`). Ruling: the Deliver list already names `TREATMENT.md`, so by consistency the approved `SCRIPT.md` is a deliverable too.
   - Leave `:19` and `:118` byte-identical.
 - [ ] **Step 3: `plugin/skills/lemo-opuscar/SKILL.md:12`**: in step 3's closing list, "…the one round of questions, the treatment, the script (the `lemo-script` skill in this plugin, `$LIB/plugin/skills/lemo-script/SKILL.md`), production and delivery."
 - [ ] **Step 4: Verify.**
@@ -125,6 +126,7 @@
   - `grep -nE '^[0-9]\. \*\*' AGENTS.md | sed -n '1,7p'` shows Brief, Treatment, Script, Look, Storyboard, Produce, Self-check numbered 1-7
   - `grep -c 'plugin/skills/lemo-script' AGENTS.md DIRECTOR.md` → `AGENTS.md:1`, `DIRECTOR.md:0`
   - `python3 tools/directory.py 1.1.0 2>&1 | tail -1` → `✓ directory edition 1.1.0: …` (proves every EDITS anchor still matches once); then `rm -rf .release/directory`
+  - `grep -c 'lemo-script' plugin/skills/lemo-opuscar/SKILL.md` → at least `1` (step 3 names the skill)
   - `python3 tools/release.py check 2>&1 | grep -E '✗|✓'` → only the `✓` line
 - [ ] **Step 5: Commit** the three files with message `docs(workflow): add the mandatory script stage with lemo-script`.
 
@@ -152,10 +154,10 @@
   - `python3 tools/directory.py 1.1.0 2>&1 | tail -1` → `✓ directory edition 1.1.0: 370 files…` (367 at baseline + 3)
   - `grep -rn 'plugin/skills/lemo-script' .release/directory` → no output
   - `ls .release/directory/skills .release/directory/skills/lemo-script` → `lemo-opuscar lemo-script`; `SKILL.md formulas templates`
-  - `grep -n 'lemo-script' .release/directory/skills/lemo-opuscar/library/AGENTS.md .release/directory/skills/lemo-opuscar/SKILL.md` → the rewritten routing row, Workflow step 3 and the SKILL.md step 3, no repo paths
+  - `grep -n 'lemo-script' .release/directory/skills/lemo-opuscar/library/AGENTS.md .release/directory/skills/lemo-opuscar/SKILL.md` → the rewritten routing row, the Brief bullet, Workflow step 3 and the SKILL.md step 3, no repo paths
   - `grep -n 'lemo-script' .release/directory/REUSE.toml` → the annotation line
   - Negative check of the guard: temporarily append `plugin/skills/lemo-script/` to `plugin/skills/lemo-script/templates/SCRIPT.md`, `git stash`-free: run the build and expect `✗` naming that file; then `git checkout -- plugin/skills/lemo-script/templates/SCRIPT.md`. (The copy reads the working tree of tracked files, so the edit is picked up.)
-  - `claude plugin validate .release/directory 2>&1 | tail -1` → `✔ Validation passed`
+  - `claude plugin validate .release/directory` → `✔ Validation passed`, with a `❯ skills:` line naming both skills
   - `python3 tools/release.py check 2>&1 | grep -E '✗|✓'` → only the `✓` line
   - `rm -rf .release/directory`; `git status --short` shows only the three modified files.
 - [ ] **Step 7: Commit** `tools/directory.py`, `tools/directory/SKILL.md`, `MAINTAINING.md` with message `build(directory): ship lemo-script as a second skill in the edition`.

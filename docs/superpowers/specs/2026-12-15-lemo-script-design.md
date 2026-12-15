@@ -25,7 +25,7 @@ The workflow has no production-script stage, so agents go from a prose treatment
 
 Evidence from the films (all git-ignored, kept locally):
 
-- **Worked:** `films/dehumidifier/` and `films/dehumidifier-60s/`. The user supplied full scripts before the build: `films/dehumidifier/SCRIPT.md` has 28 shots, each with Timecode, Shot type, Angle, Lens, Movement, Composition, Lighting, Visual, Transition, Narration, On-screen text and Sound (`films/dehumidifier/SCRIPT.md:50-72` for shot 1), plus production notes (`:616-690`). The 60 s version (`films/dehumidifier-60s/SCRIPT.md`, identical to the user's own `naskah_video_cara_kerja_dehumidifier.md`) has a Production Setup header (`:8-15`), a seven-column table (`:19`) and notes for the editor (`:30-33`), including continuity such as the display reading going from 80 % to 50 %. The agent's brief then translated it into the style (`films/dehumidifier/BRIEF.md:50-64`, table at `:54`) and re-timed it against a speech rate (`:66-78`).
+- **Worked:** `films/dehumidifier/` and `films/dehumidifier-60s/`. The user supplied full scripts before the build: `films/dehumidifier/SCRIPT.md` has 28 shots, each with Timecode, Shot type, Angle, Lens, Movement, Composition, Lighting, Visual, Transition, Narration, On-screen text and Sound (`films/dehumidifier/SCRIPT.md:50-72` for shot 1), plus production notes (`:616-690`). The 60 s version (`films/dehumidifier-60s/SCRIPT.md`, identical to the user's own `naskah_video_cara_kerja_dehumidifier.md`) has a Production Setup header (target, format and tone at `:2-4`, the rest at `:8-15`), a seven-column table (`:19`) and notes for the editor (`:30-34`), including continuity such as the display reading going from 80 % to 50 %. The agent's brief then translated it into the style (`films/dehumidifier/BRIEF.md:50-64`, table at `:54`) and re-timed it against a speech rate (`:66-78`).
 - **Weak:** `films/air-fryer/SCRIPT.md` is 19 lines, written by the agent: one table row per shot with a one-sentence Picture column and no shot type, angle, lens, lighting, transition or sound (`:7-17`). Build started about 41 minutes later with no storyboard. The user's review then found a weak hook, generic text, no hands, no closing and a cropped vertical frame (memory note `cutaway-formula-feedback`).
 - **Reworked:** `films/air-fryer-cutaway/SCRIPT.md` (190 lines, per-beat blocks with VO, subtitles, display type, picture/camera, hands, sound) fixed all five problems (`films/air-fryer-cutaway/SELF-CHECK.md`, "The five problems from the review"). The difference was the script, not the drawing code.
 
@@ -89,7 +89,7 @@ Both plugin manifests need no change: `.claude-plugin/marketplace.json` points a
 Approved: <date, or "not yet">   Formula: <file or none>   Language: <film language>
 
 ## Production Setup
-Target duration · Format and aspect (with frame size and fps) · Tone · Colour language (table: element → colour) ·
+Target duration · Format and aspect (with frame size and fps) · Tone · Visual method (how this style draws the film) · Colour language (table: element → colour) ·
 Lighting (key/fill/rim or the style's equivalent) · Audio: VO voice, BGM genre and tempo, SFX palette
 
 ## Shots
@@ -168,7 +168,7 @@ The "subject named", "practical use" and "hook" rules apply to every explainer, 
 
 ## Doc changes
 
-All three keep the exact sentences that `tools/directory.py` `EDITS` replaces (`tools/directory.py:68-128`): in `AGENTS.md` the "Adding a style" row (`AGENTS.md:14`, EDITS `:69`) and the "One exception: a style cut from real material…" sentence (`AGENTS.md:34`, EDITS `:71`); in `DIRECTOR.md` the edge-tts sentence (`DIRECTOR.md:19`, EDITS `:74`) and " Before delivery, put your contact sheet next to the demo poster…" (`DIRECTOR.md:118`, EDITS `:78`). None of the edits below touch them; the build stops if one does (`tools/directory.py:170`).
+The edits to `AGENTS.md` and `DIRECTOR.md` keep the exact sentences that `tools/directory.py` `EDITS` replaces (`tools/directory.py:68-128`): in `AGENTS.md` the "Adding a style" row (`AGENTS.md:14`, EDITS `:69`) and the "One exception: a style cut from real material…" sentence (`AGENTS.md:34`, EDITS `:71`); in `DIRECTOR.md` the edge-tts sentence (`DIRECTOR.md:19`, EDITS `:74`) and " Before delivery, put your contact sheet next to the demo poster…" (`DIRECTOR.md:118`, EDITS `:78`). None of the edits below touch them; the build stops if one does (`tools/directory.py:170`).
 
 **`AGENTS.md`**
 - Routing table: a row "Writing or checking the production script | [`plugin/skills/lemo-script/SKILL.md`](plugin/skills/lemo-script/SKILL.md)".
@@ -178,9 +178,9 @@ All three keep the exact sentences that `tools/directory.py` `EDITS` replaces (`
 **`DIRECTOR.md`**
 - §4 (`:44-55`): items 4 and 5 (`:51-52`: shot list, beat sheet) become one line: "Shot list and beat sheet: in `SCRIPT.md`, written after the treatment with the lemo-script skill (AGENTS.md, Workflow)." The cue map stays in the treatment, since the script's timecodes sit on its grid.
 - New short §4b "The script" (or a paragraph at the end of §4): approval is mandatory; point to the skill. Section numbers after it unchanged.
-- §11 (`:114-134`): add "Picture, voice and text match the approved `SCRIPT.md`; any change made during production is listed".
+- §11 (`:114-134`): add "Picture, voice and text match the approved `SCRIPT.md`; any change made during production is listed", and add `SCRIPT.md` to the **Deliver** list after `TREATMENT.md` (`:129`).
 
-**`plugin/skills/lemo-opuscar/SKILL.md`** step 3: "…the treatment, the script (the `lemo-script` skill in this plugin, `$LIB/plugin/skills/lemo-script/SKILL.md`), production and delivery." `$LIB` is a full clone in skill mode, so the path resolves.
+**`plugin/skills/lemo-opuscar/SKILL.md`** step 3: "…the treatment, the script (the `lemo-script` skill in this plugin, `$LIB/plugin/skills/lemo-script/SKILL.md`), production and delivery." `$LIB` is a sparse clone in skill mode that includes `plugin/`, so the path resolves.
 
 **`tools/directory/SKILL.md`** (the directory edition's copy): the same sentence, with the edition's path.
 
@@ -191,7 +191,7 @@ All three keep the exact sentences that `tools/directory.py` `EDITS` replaces (`
 1. Copy `plugin/skills/lemo-script/` to `skills/lemo-script/` in the edition (next to `:175-178`), so it is a second skill there too.
 2. Rewrite the path in the bundled guides the way `SETUP_OLD` is rewritten (`:63`, `:165-166`): `plugin/skills/lemo-script/` → a wording that names the skill (for example "the lemo-script skill's folder"), since the edition's `$LIB` is a copy at `~/.lemo-opuscar` with no fixed path to the plugin.
 3. `REUSE_ROOT` (`:43-61`): add `skills/lemo-script/**` to the CC-BY-NC-4.0 annotation for its Markdown.
-4. `check()` (`:40-61`) covers the new files already (personal info, local paths, size, 512-file cap; three files added).
+4. `check()` (`:239-260`) covers the new files already (personal info, local paths, size, 512-file cap; three files added).
 5. `MAINTAINING.md:84` ("Directory edition"): mention the second skill.
 
 ## Verification
@@ -199,14 +199,14 @@ All three keep the exact sentences that `tools/directory.py` `EDITS` replaces (`
 1. `python3 tools/directory.py 1.1.0` (any `X.Y.Z`, `:150`; 1.1.0 = new feature per `MAINTAINING.md:89`): builds into `.release/directory/` and must end with `✓ directory edition`. Then grep the output for `plugin/skills/lemo-script` (expect none) and check `skills/lemo-script/SKILL.md` exists.
 2. `python3 tools/release.py check`: no local paths, secrets or process wording in the new files (`tools/release.py:38`, `:176-178`). The formula must not contain home-folder paths or the Indonesian/Chinese process words the check lists.
 3. `claude plugin validate plugin/` (and the built edition): both skills found.
-4. **Dry run.** In a scratch project, run the skill for "how an air fryer works" in Color-Coded Mechanism, Indonesian, 9:16, ~50 s, with the treatment from `films/air-fryer/TREATMENT.md`. Compare the result with `films/dehumidifier-60s/SCRIPT.md`: every column of its table (`:19`) and every Production Setup item (`:8-15`) and editor note type (`:30-33`) has a filled counterpart; every shot has all thirteen fields; the Checks table is filled; the formula's name, use and hook checks pass. Also compare with `films/air-fryer/SCRIPT.md`: the new script must cover what its 19 lines lacked (shot type, angle, lens, lighting, transition, sound per shot).
+4. **Dry run.** In a scratch project, run the skill for "how an air fryer works" in Color-Coded Mechanism, Indonesian, 9:16, ~50 s, with the treatment from `films/air-fryer/TREATMENT.md`. Compare the result with `films/dehumidifier-60s/SCRIPT.md`: every column of its table (`:19`) and every Production Setup item (`:2-15`) and editor note type (`:30-34`) has a filled counterpart; every shot has all thirteen fields; the Checks table is filled; the formula's name, use and hook checks pass. Also compare with `films/air-fryer/SCRIPT.md`: the new script must cover what its 19 lines lacked (shot type, angle, lens, lighting, transition, sound per shot).
 
 ## Risks
 
-- **Directory packaging:** forgetting step 1-2 above ships a dangling pointer; the build doesn't fail on a missing link, only on a changed `EDITS` anchor. Verification step 1's grep covers it.
+- **Directory packaging:** forgetting step 1-2 above ships a dangling pointer; the build doesn't fail on a missing link by itself, only on a changed `EDITS` anchor. The plan adds a build-time guard that stops the build when any edition file still contains `plugin/skills/lemo-script`; Verification step 1's grep checks it too.
 - **Two shot lists:** if `DIRECTOR.md` §4 keeps its shot list, agents write it twice and the two drift. The doc change removes it from the treatment.
 - **Extra stop slows every film.** Mitigated by showing a compact summary, not the full script; the user can approve in one reply.
 - **Live-action vocabulary in a flat style:** "lens 35 mm" or "rim light" may push agents toward effects a style forbids. The translation table is mandatory and `STYLE.md` wins on look.
 - **Speech rates for English and Chinese are assumptions.** They are marked so, and corrected from the first recording.
 - **Formula evidence is thin:** the report itself rates most timings as synthesis and the user rated one formula film worse (memory `explainer-films-name-the-subject`). The formula keeps the labels so agents don't treat it as proven.
-- **Research stays git-ignored:** the formula cites the report by its local path; readers without it see only the distilled rules. The formula must stand alone.
+- **Research stays git-ignored:** shipped files never cite git-ignored `films/` paths or agent memory notes; the formula names its source only as "an internal research review (2026)" in its Limits section. Readers see only the distilled rules, so the formula must stand alone.
