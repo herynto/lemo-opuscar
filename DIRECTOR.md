@@ -62,7 +62,7 @@ Every film gets a shot-by-shot `SCRIPT.md`, written with the `lemo-script` skill
 - **With characters**: draw a model sheet (turnaround, 3–4 expressions, 2–3 key poses, palette) plus two style frames.
 - **Without characters**: three style frames from the film, one of them the signature shot.
 
-Render them with the real drawing code, not a mock-up, and check them yourself against the `STYLE.md` before going on.
+Render them with the real drawing code, not a mock-up, and check them yourself against the `STYLE.md` before going on. **One look round:** fix what the check finds once, re-render, then go on. Anything still off goes into the delivery notes in one line; it does not start another round.
 
 ### The storyboard (only if the user asked for one)
 
@@ -117,7 +117,8 @@ Render 6–9 key shots with the real drawing code, tiled into one sheet (`core/r
 ## 11. Before you deliver
 
 - Run the review loop (TECHNIQUE.md §8): contact sheets, 0.2 s strips of key actions, one full-speed viewing with sound.
-- **One fix round.** Fix everything the review and the checks below find in one round, then check once more. Small fixes that second check turns up (a level, a frame) belong to the same round; anything bigger, tell the user in one line when you deliver. The user's notes after delivery are new rounds: change only what they ask.
+- **One fix round.** Fix everything the review and the checks below find in one round, then run one confirming check. That check ends the round: it starts no second fix round and no second re-render. What it finds, tell the user in one line each when you deliver, and let them decide. The user's notes after delivery are new rounds: change only what they ask.
+- **No new checks.** Use the checks in this section and TECHNIQUE.md §8. Don't write new checker tools for a film unless the user asks for one: each new check finds new failures and starts new rounds.
 - **Not the demo again.** After the treatment, read `DEMO.md` and compare: structure, opening, signature shot, camera path, score shape, ending. At least four of the six must differ; rethink the ones that match. Before delivery, put your contact sheet next to the demo poster (`styles/<slug>/poster.jpg`) as a last check.
 - Picture, voice and text match the approved `SCRIPT.md`; any change made during production is listed when you deliver.
 - Voice: every line transcribes back correctly (speech-to-text check). For Chinese, one misheard character in a short line is normal: listen, and if it is right, let the check expect what the model heard (TECHNIQUE.md §4).

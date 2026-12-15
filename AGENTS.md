@@ -90,7 +90,7 @@ All 99 styles · 全部风格:
 6. **Produce.** Voice → check → score (can run in parallel) → animation → mix → render (TECHNIQUE.md).
 7. **Self-check and deliver** (DIRECTOR.md §11).
 
-Report progress in the user's language. If a step fails, read the error, fix the cause and retry; go back to the user only for a decision or something only they can provide.
+Report progress in the user's language. If a step fails, read the error, fix the cause and retry; go back to the user only for a decision or something only they can provide. If the same step fails twice after a fix, stop and tell the user what blocks it.
 
 ## Subagents
 
@@ -100,7 +100,7 @@ Every film, test render or style experiment runs its heavy work in subagents whe
 - **Keep in the main session:** the brief questions, the script approval, the storyboard stop and every other decision that is the user's (**Workflow** above), and your verdict on the result.
 - **Brief each subagent to stand alone:** library root and project folder as absolute paths, the files to read first (`STYLE.md`, TECHNIQUE.md, core/README.md), the rules it must keep (don't edit `core/` or `styles/`, `render(t)` pure, no stray processes), exactly what to produce, and a capped report (about 20 lines: output paths, how it checked, honest flaws).
 - **Judge from small stills, not the video:** ask for a contact sheet split into a few JPEGs of 4 frames each (about 480 px wide per frame, quality ~60), plus a crop sheet at full resolution for the moments where detail matters. Read those; never pull full-resolution frames or logs into the main session.
-- **Fix rounds go to a fresh subagent:** give it the project folder, the problems you saw, and ask it to find and fix the cause (file:line in its report), re-run the determinism check, re-render and remake the stills. Don't resume the builder that made the problem.
+- **Fix rounds go to a fresh subagent,** and there are few of them (DIRECTOR.md §5, §11): one look round, one fix round before delivery, then only the user's own notes. Give it the project folder, the problems you saw, and ask it to find and fix the cause (file:line in its report), re-run the determinism check, re-render and remake the stills. Don't resume the builder that made the problem.
 - **Without subagents** (a tool that has none), work in the main session as before and keep logs and outputs trimmed.
 
 ## Where things go
