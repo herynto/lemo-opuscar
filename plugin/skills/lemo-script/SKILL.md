@@ -49,7 +49,7 @@ The user's text wins on content, `STYLE.md` wins on look.
 
 ## Checks
 
-Run on every script before the approval stop; results go into the script's **Checks** table, with the evidence (numbers, shot ids).
+Run on every script before the approval stop; results go into the script's **Checks** table, with the evidence (numbers, shot ids). **Evidence rule:** the two measurable rows (VO fits its shot, On-screen text readable) record the computed numbers, each item as `needed vs held` seconds (or available), with the tightest items named; a row passes only when every item was computed and none is short. A bare "pass" is not evidence. Each subtitle line counts as an item.
 
 | Check | Rule |
 |---|---|

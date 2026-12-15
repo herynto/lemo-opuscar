@@ -77,6 +77,8 @@ Speech rate: <n> words/s (or chars/s), <source: assumption | measured from recor
 
 ## Checks
 
+<!-- Evidence for VO fits its shot and On-screen text readable: every item as needed vs held seconds, tightest named. Pass only when all were computed and none is short. -->
+
 | Check | Result | Evidence |
 |---|---|---|
 | VO fits its shot | pass / fail / n/a | |
