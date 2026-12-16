@@ -97,7 +97,7 @@ Write in this order: the key picture first, then the hook, then the last line, t
 - One accent word per screen; when everything is stressed, nothing is. *synthesis*
 - Text enters with a snap or a fast scale that settles, on the music beat or the spoken word; no wipe, no long fade. *user judgement*
 - Part labels grow out of their part on a leader line and move with the part when the camera moves. *synthesis*
-- Subtitles are separate and fixed in the safe zone, 2-5 words per phrase, calm, never competing with display text. *synthesis*
+- Subtitles are separate and fixed in the safe zone, calm, never competing with display text: one spoken phrase or one short sentence (up to two lines), cut at the speech's breaks, never by chopping a sentence into 2-5-word pieces with silences between them (lemo-script skill, Narration flow). *user judgement*
 - Viewers need about 2 s to start reading new text, so nothing important moves elsewhere at that moment. *evidence*
 - Never a flat left-aligned text block in the top-left corner entering with a wipe, and never a paragraph over the picture. *user judgement*
 
@@ -108,7 +108,8 @@ Write in this order: the key picture first, then the hook, then the last line, t
 - One "but" in the second half, at about 55-75 % of the running time, before the answer (the §2 beat tables put it at 27-34 s of 45 s and 34-45 s of 60 s). *synthesis*
 - About 12 shots per 60 s; many more cuts than that tends to do worse, not better. *correlation*
 - Speed does not separate strong films from weak ones; progress does. Write lines with energy instead of speeding up the voice. *correlation*
-- For a film with silent pauses, about 2.0-2.5 words/s in Indonesian (about 90-110 words for 45 s, 120-150 for 60 s); don't copy English word counts into another language. *synthesis*
+- For a film with silent pauses, about 2.0-2.5 words/s in Indonesian (about 90-110 words for 45 s, 120-150 for 60 s); don't copy English word counts into another language. *synthesis* With a TTS voice, the budget is the voice's measured rate × the speaking time (lemo-script `SKILL.md`, **Speech rates**): Higgs v3 at 2.16 words/s gives about 115 words in a 60 s film with 6 s of silence. Meet the budget with fewer sentences, not shorter ones.
+- Plan with the narrating voice's own measured rate when there is one (lemo-script skill, Speech rates); a TTS voice can read slower than human narrators. *measured*
 - Each sentence has its own picture. Technical names for components (not the device's own name) come after the part is visible, or not at all. *synthesis*
 - Each beat gets its own sound; lower the music under dense explanation and drop it just before the key moment. *synthesis*
 
@@ -153,7 +154,7 @@ Copy these boxes into the script's **Checks**. The list is *synthesis*: reusable
 - [ ] No greeting, logo, agenda, definition or "let's take a look".
 - [ ] A small answer every 7-10 s, and one "but" at about 55-75 %, before the answer.
 - [ ] Text stays in x 120-888, y 288-1248.
-- [ ] Type: condensed display face for hook, key words and numbers; one accent word; snap or scale entry on the beat; labels grow from their part on a leader; subtitles fixed, 2-5 words. No top-left text block with a wipe.
+- [ ] Type: condensed display face for hook, key words and numbers; one accent word; snap or scale entry on the beat; labels grow from their part on a leader; subtitles fixed, one phrase or short sentence, cut at the speech's breaks. No top-left text block with a wipe.
 - [ ] The user approved the hand model sheet (Look step) before production; every poor hand shot is cut.
 - [ ] Full-bleed vertical: the picture fills top to bottom, no horizontal band with empty space above and below; tall parts are followed by a pull back or vertical pan.
 - [ ] Close of 4-5 s from the end of the last answer line: whole device, one takeaway line, title and series card held at least 4 s, last frame flows into frame 0.

@@ -19,7 +19,7 @@ Speech rate: <n> words/s (or chars/s), <source: assumption | measured from recor
 
 - **Lighting:** <key / fill / rim, or the style's equivalent (flat fills, glow, shading mode); what changes between sections>
 - **Audio:**
-  - VO voice: <engine and voice, or the user's recording; delivery>
+  - VO voice: <engine and voice, or the user's recording; the baseline delivery: register, energy, distance from the mic>
   - BGM: <genre, tempo in BPM, where it drops>
   - SFX palette: <the few sound families the film uses>
 
@@ -41,6 +41,7 @@ Speech rate: <n> words/s (or chars/s), <source: assumption | measured from recor
 - **Visual:** <what happens, in order>
 - **Transition:** <into the next shot: cut / match cut / push-through / dissolve / … ; or none for the last shot>
 - **Narration (VO):** "<line>" (<n> words · <n.n> s at the stated rate; or none)
+- **Delivery (VO):** <intent; stress "<word>"; contour rising / falling / level / rise-fall; pace slower / normal / faster, pauses marked / in the line; or none when there is no VO>
 - **On-screen text:** `<text>` (<display / label / tag / subtitle>; in at <mm:ss.s>, out at <mm:ss.s>; or none)
 - **Sound/SFX:** <ambience, foley, music state, accents on which beat>
 
@@ -71,7 +72,7 @@ Speech rate: <n> words/s (or chars/s), <source: assumption | measured from recor
 
 ## Full narration
 
-<!-- Every VO line in order, as one block, for the recording and the speech check. Total words and seconds at the stated rate. -->
+<!-- Every VO line in order, as one block, for the recording and the speech check, each followed by its Delivery in brackets. Total words and seconds at the stated rate. -->
 
 <narration>
 
