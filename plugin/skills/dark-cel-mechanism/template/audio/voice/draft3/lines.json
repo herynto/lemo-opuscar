@@ -1,0 +1,203 @@
+[
+ {
+  "id": "L1a",
+  "shot": 1,
+  "text": "At three thousand RPM, a car engine sets off a hundred bangs a second.",
+  "src": "loop",
+  "asr": "At 3,000 RPM, a car engine sets off 100 bangs a second."
+ },
+ {
+  "id": "L1b",
+  "shot": 1,
+  "text": "That's what moves your car, so let's take one apart.",
+  "src": "new"
+ },
+ {
+  "id": "L2a",
+  "shot": 2,
+  "text": "How does it work?",
+  "src": "draft2"
+ },
+ {
+  "id": "L2b",
+  "shot": 2,
+  "text": "We start with a cylinder, a smooth round hole.",
+  "src": "new"
+ },
+ {
+  "id": "L2c",
+  "shot": 2,
+  "text": "Then a piston, with rings to seal it tight.",
+  "src": "new"
+ },
+ {
+  "id": "L3a",
+  "shot": 3,
+  "text": "What makes it push?",
+  "src": "draft2"
+ },
+ {
+  "id": "L3b",
+  "shot": 3,
+  "text": "The head goes on top, with a spark plug.",
+  "src": "new"
+ },
+ {
+  "id": "L3c",
+  "shot": 3,
+  "text": "Fuel and air drop in, and one spark shoves it down.",
+  "src": "new"
+ },
+ {
+  "id": "L4a",
+  "shot": 4,
+  "text": "But a piston only goes up and down.",
+  "src": "new"
+ },
+ {
+  "id": "L4b",
+  "shot": 4,
+  "text": "So a rod hangs from a pin inside it.",
+  "src": "new"
+ },
+ {
+  "id": "L4c",
+  "shot": 4,
+  "text": "The other end grips the crankshaft, and its offset arms turn every push into a spin.",
+  "src": "new"
+ },
+ {
+  "id": "L5a",
+  "shot": 5,
+  "text": "But bangs come only now and then.",
+  "src": "draft2"
+ },
+ {
+  "id": "L5b",
+  "shot": 5,
+  "text": "A heavy flywheel keeps it turning between them, and its teeth are where the starter motor grabs.",
+  "src": "new"
+ },
+ {
+  "id": "L6",
+  "shot": 6,
+  "text": "But now the burnt gas is stuck, with no way out.",
+  "src": "new"
+ },
+ {
+  "id": "L7a",
+  "shot": 7,
+  "text": "Two valves fix that, one lets air in, one lets gas out.",
+  "src": "draft2:L7"
+ },
+ {
+  "id": "L7b",
+  "shot": 7,
+  "text": "Springs snap them shut again.",
+  "src": "new"
+ },
+ {
+  "id": "L8a",
+  "shot": 8,
+  "text": "But who opens them on time?",
+  "src": "draft2"
+ },
+ {
+  "id": "L8b",
+  "shot": 8,
+  "text": "A camshaft, with lobes like eggs.",
+  "src": "draft2"
+ },
+ {
+  "id": "L8c",
+  "shot": 8,
+  "text": "Each one pushes its valve as it turns.",
+  "src": "new"
+ },
+ {
+  "id": "L9a",
+  "shot": 9,
+  "text": "What turns the camshaft?",
+  "src": "draft2"
+ },
+ {
+  "id": "L9b",
+  "shot": 9,
+  "text": "A sprocket twice the size of the crank's, and an eighty-link chain, so it turns half as fast.",
+  "src": "new"
+ },
+ {
+  "id": "L10a",
+  "shot": 10,
+  "text": "Now it runs.",
+  "src": "draft2"
+ },
+ {
+  "id": "L10b",
+  "shot": 10,
+  "text": "Credit goes to Nikolaus Otto, in eighteen seventy-six.",
+  "src": "draft2",
+  "asr": "Credit goes to Nikolaus Otto, in 1876."
+ },
+ {
+  "id": "L11a1",
+  "shot": 11,
+  "text": "Down, it draws air in.",
+  "src": "draft2"
+ },
+ {
+  "id": "L11a2",
+  "shot": 11,
+  "text": "Up, it squeezes.",
+  "src": "draft2"
+ },
+ {
+  "id": "L11b1",
+  "shot": 11,
+  "text": "Bang, it's shoved down.",
+  "src": "draft2"
+ },
+ {
+  "id": "L11b2",
+  "shot": 11,
+  "text": "Up, it pushes gas out.",
+  "src": "draft2"
+ },
+ {
+  "id": "L11c",
+  "shot": 11,
+  "text": "Two turns of the crank, one bang.",
+  "src": "draft2"
+ },
+ {
+  "id": "L12",
+  "shot": 12,
+  "text": "That's a bumpy ride, so four cylinders take turns.",
+  "src": "draft2"
+ },
+ {
+  "id": "L13a",
+  "shot": 13,
+  "text": "At three thousand RPM, each cylinder fires twenty-five times a second.",
+  "src": "draft2",
+  "asr": "At 3,000 RPM, each cylinder fires twenty-five times a second."
+ },
+ {
+  "id": "L13b",
+  "shot": 13,
+  "text": "Times four, a hundred.",
+  "src": "draft2"
+ },
+ {
+  "id": "L14a",
+  "shot": 14,
+  "text": "Those tiny explosions are what move your car.",
+  "src": "draft2"
+ },
+ {
+  "id": "L14b",
+  "shot": 14,
+  "text": "So next time you hit the highway, just remember that",
+  "src": "loop"
+ }
+]

@@ -1,0 +1,83 @@
+---
+name: dark-cel-mechanism
+description: Use when making, planning, scripting, revising or checking a video in the Dark Cel Mechanism style (slug dark-cel-mechanism, 暗场卡通机械图解) - a vertical 3D explainer that builds a machine or living thing part by part on a dark purple grid stage - or when the user says "dark cel", "gaya dark cel mechanism", "video kayak mesin 4 tak itu", or asks for an assembly or teardown film like engine-four-stroke.
+---
+
+# Dark Cel Mechanism
+
+Production rules for one film style, learned from fifteen versions of one film and the user's review of them. **The voice leads, the picture follows its words, and the film never seems to end.**
+
+- [references/values.md](references/values.md): colours, look, timing table, camera limits, mix levels, code to reuse, checks. Read before building.
+- [template/README.md](template/README.md): the working v15 code, what to keep and what to replace for a new subject, and stills that set the quality to reach. Start every build from it.
+- [references/changelog.md](references/changelog.md): every change from the first draft to v15 and the user's reason. Read before changing or questioning a rule.
+
+This skill adds to lemo-opuscar's own workflow (`AGENTS.md`, `DIRECTOR.md`, `TECHNIQUE.md` in the library root) and to the `lemo-script` skill. Where they differ, this skill wins on everything it states: timing, silences, speech rate, subtitles, sound and look. Their approval stops all stay. It also wins over the film's older `style/STYLE.md`. A new wish from the user wins over everything here.
+
+## Order of work
+
+1. **Brief and treatment** as in `AGENTS.md`. Offer the saved narrator.
+2. **Bill of materials:** list the object's parts down to the smallest unit (rings, pins, clips, bolts, links, teeth), with material, colour role, and whether each survives the cut.
+3. **Script** (`lemo-script` skill), planned at 3.2 words a second over the film. Its timecodes are a plan; the recorded word times replace them.
+4. **Voice:** record every line and the loop line. Send the script, the full narration and a loop test together, and stop: the user approves the words by reading and the voice by ear. Measurements did not predict what the user liked.
+5. **Look:** copy `template/` into the film's folder, model the new parts, and make stills of one large, one medium and one small part. Compare them with `template/target/`; go on only when they match its detail and finish.
+6. **Animation,** scheduled from the recorded word times.
+7. **Sound effects and music** from the picture's event list, then mix and render.
+8. **Checks** in `references/values.md`, then deliver with the flaws you know of. Say what has only been measured and not watched or heard.
+
+Heavy work runs in subagents. Each round writes a new `-vN.mp4` and keeps the old files.
+
+## Rules
+
+**Story and voice**
+- Name the object and what it is for in the first seconds, with a number or a stake.
+- Each part arrives as a problem, then its answer: "But a piston only goes up and down. So a rod…"
+- The narration names a part while it is being built, and is long enough to cover every build.
+- No gap over 0.30 s between lines, the loop seam included.
+- The length follows the voice: write for about 80–90 s (about 260–290 words).
+- When builds need more time, write and record more words first. Time is never inserted under finished takes.
+
+**Loop**
+- The film opens on the finished object running, already cut open. It then comes apart and leaves the stage empty for the build, while the voice leads into the first part.
+- The last line stops in mid-sentence and the film's first line completes it. Record both as one take, then split it.
+- Camera position and speed, the object's motion, light, labels, engine sound and music all run into frame 0.
+- The film has no title card, sign-off, closing reveal, last chord or fade.
+
+**Assembly**
+- Model and build down to the smallest unit. Repeated pieces (links, teeth, bolts) go in one by one, each with its own sound.
+- Large and medium parts use the voxel build: a seed block, a front of blocks running through the part, the finished surface behind it. The part being built carries a pale-yellow line, with small cubes flying in and a small burst at the end.
+- Tiny parts grow from a dot in place, with the line and 2–4 cubes.
+- The same class of motion always takes the same time (`PACE`). Every move finishes and rests before the camera leaves. Gain time by overlapping builds or starting them earlier.
+- A part shown cut open enters already cut. Pieces in the removed half are not built, labelled or heard.
+- For a housing that turns, keep the cut plane fixed in space so the section stays open to the viewer. The engine film had no such part, so test this in a still first.
+
+**Camera**
+- One continuous take: one steady hold per subject, a slow drift left or right, smooth glides between. The energy comes from the assembly, never from the camera.
+- The subject of the shot fills about 70–90 % of the frame width, or up to 90 % of the height when it is tall. Neighbours may run off the frame.
+- The subject is the sub-assembly being explained. Small pieces are built inside that shot, without a zoom of their own.
+
+**Labels**
+- Labels and subtitles may cover parts; the camera never pulls back for them.
+- The bright label is the part being built, and its leader points at that part. The label before it may stay dim for a moment, then goes.
+- A subtitle stays up until the next line starts.
+
+**Look**
+- Look C: painted flat patches with ragged edges, banded metal reflections, saturated colour by system, dark navy outlines. Large faces carry ribs, seams or bolts.
+- Hatching belongs to cut faces only. Near-black appears only inside real cast shadows.
+
+**Sound**
+- Recorded sounds chosen by the part's real material: steel, cast iron, aluminium, rubber, ceramic, gas.
+- Music stays low: 16.5 dB under the voice.
+
+## When the user reviews a version
+
+Name the cause with file and line before changing anything, fix it there, and check that the fix keeps the rules above. Most bad versions here came from a fix that broke another rule:
+
+| Fix | What it broke |
+|---|---|
+| more play in the camera (v3) | calm; shots felt broken |
+| more builds, time inserted into spoken lines (v9) | voice and picture out of step |
+| a close-up for every build (v10) | 141 s, long silences |
+| builds squeezed into 80 s (v11) | uneven pace, moves cut off |
+| longer builds under old takes (v14) | a third of the film without voice |
+
+After the round, add the user's words, the cause and the new rule to `references/changelog.md`, and update the rule here.
