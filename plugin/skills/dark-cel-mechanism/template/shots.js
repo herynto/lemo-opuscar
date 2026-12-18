@@ -2,6 +2,7 @@
 // blocks; v15: the voice is the master clock and the last frame leads into frame 0). engine.js reads this: render(t) builds every pose from t
 // alone (crank angle from the one master clock, each sub-part's grow-in, the camera holds and glides, the texts), so any frame can be drawn
 // on its own. Screen positions are px in the 1080×1920 frame.
+import { COVER as COVER0, makeCover, makeSway } from './whole_object.js';
 import TIMING from './audio/voice/draft3/timing.json' with { type: 'json' };
 export const FPS = 24, FR = 1 / FPS;
 // ───────── one clock: the voice (v15) ─────────
@@ -126,26 +127,47 @@ const rest = t => t + P.settle;
 const from = (cue, g, ready = 0) => Math.max(q(cue - g), ready);
 const G = id => growOf(id, 'S');
 
-// shot 1: the engine runs down, comes apart (each piece: 1.4 × its way out, 0.65 s; the last built leaves first) on "apart", flies out
-export const APART = { t0: 6.35, t1: 7.25, lag: .25, fly: [7.2, 7.6] };
+// ───────── STRIP (v17): shot 1 takes the engine apart, one layer at a time, from the outside in ─────────
+// Every piece goes away in its place: the voxel build run backwards (light pieces shrink to a dot, bolts turn out first). A layer starts as the
+// last pieces of the layer before it go, so each one lays bare what stood behind or under it. Inside a layer the pieces go from cylinder 4 to
+// cylinder 1 (SWEEP apart), towards the cylinder that shot 2 builds. A row: [ids, start in frames after its cylinder's turn, length in frames,
+// 1 = a single piece of the engine, without the sweep]. sweep: a layer's own step. up: the calm lift (cm, world) its pieces make as they go.
+const SWEEP = 1.5;
+export const STRIP = [
+  { name: 'runners', f: 119, up: [0, 0, 0], rows: [[/^rnb/, 0, 4], [/^runner/, 2, 7]] },
+  { name: 'timing chain', f: 132, up: [0, 0, 0], links: [0, 8], teeth: { sprCam: [3, 8], sprCrank: [4, 8] },
+    rows: [[/^(tensBolt|sprBolt)$/, 1, 4, 1], [/^(guideRail|tensioner)$/, 4, 6, 1], [/^spr(Cam|Crank)$/, 6, 7, 1]] },
+  { name: 'camshaft', f: 142, up: [0, .8, 0], rows: [[/^kbolt/, 0, 3], [/^camCap/, 1, 5], [/^(lobe|camTube)/, 3, 6], [/^(tower|bucket)/, 4, 6]] },
+  { name: 'head and valves', f: 151, up: [0, .8, 0], rows: [[/^(hbolt|plugStrap|keep|ret)/, 0, 4], [/^(spring|plug[BI])/, 1, 5], [/^(valve|guide|port)/, 2, 6], [/^(head|gasket)$/, 3, 7]] },
+  { name: 'cylinder block', f: 161, up: [0, 0, 0], rows: [[/^ring4$/, 0, 5], [/^ring3$/, 1, 5], [/^ring2$/, 2, 5], [/^ring1$/, 3, 5], [/^(liner|plate[FN])$/, 2, 7]] },
+  { name: 'pistons and rods', f: 169, up: [0, 0, 0], rows: [[/^(ring(Oil|Mid|Top)|rail|clip|rbolt)/, 0, 4], [/^(pin|bush|rshell|rodCap)/, 2, 5], [/^piston$/, 1, 7], [/^rod$/, 3, 6]] },
+  { name: 'crankshaft and flywheel', f: 177, sweep: 2.5, up: [0, 0, 0], teeth: { ringGear: [6, 8] }, rows: [[/^journalF$/, 0, 4, 1], [/^cbolt/, 0, 3], [/^(cap[FN]|shell)/, 0, 5], [/^(web|cw|crankPin|journalR)/, 0, 6], [/^fbolt/, 9, 3, 1], [/^ringGear$/, 10, 6, 1], [/^fwDisc$/, 9, 8, 1]] },
+];
+// when a piece leaves: [start, end, its layer]. The flywheel ends the strip.
+export function stripWin(id, cyl) {
+  for (const [k, l] of STRIP.entries()) for (const [re, at, len, one] of l.rows) if (re.test(id)) { const a = l.f + at + (one ? 0 : (3 - cyl) * (l.sweep || SWEEP)); return [r4(a * FR), r4((a + len) * FR), k]; }
+  throw new Error('shots.js STRIP: no layer takes ' + id);
+}
+export const STRIP_RUN = (l, [a, n]) => [r4((l.f + a) * FR), r4((l.f + a + n) * FR)];   // a run of teeth or links: first one starts, last one gone
+export const STRIP_T = { rest: 5.5, start: r4(STRIP[0].f * FR), end: r4(194 * FR) };   // rest: the crank stands still (THETA1); end: nothing of shot 1's engine is left
 // The trains below name every piece of the engine; land and train leave out the ones the section removes (inSection).
 // shot 2: block ("a cylinder, a smooth round hole"), the piston at its bench, five ring parts, the piston into the bore ("seal it tight")
 land(['plateF', 'plateN'], 7.6, 'L');
 let t = land(['liner', 'ring1', 'ring2', 'ring3', 'ring4'], 7.6 + P.lap, 'L');   // the cylinder itself comes up while its side plate does
 const BLOCK_UP = r4(t);
 t = land(['piston'], from(W('L2c', 'piston') + .1, G('piston'), then(t)), 'M');
-t = train(NB.ring, ['ringOil', 'railLo', 'railUp', 'ringMid', 'ringTop'], t - P.step, P.seed + moveDur(2, 135) + P.snap);
-const MV_PISTON = move('piston', rest(t), 9.1, 135);
+t = train(NB.ring, ['ringOil', 'railLo', 'railUp', 'ringMid', 'ringTop'], t - P.step, P.seed + moveDur(2, 106) + P.snap);
+const MV_PISTON = move('piston', rest(t), 9.1, 105);
 const G1 = [r4(MV_PISTON[1] + FR), r4(MV_PISTON[1] + FR + 1.2)];
-// shot 3: the head at the bench, over the bore ("goes on top"), its plug there; air and fuel fall from under it into the open bore, the head
+// shot 3: the head high over its bore, then down to a hand's width above it ("goes on top"; v16: on the cylinder's own axis, so both stay in one close frame), its plug there; air and fuel fall from under it into the open bore, the head
 // comes down on them, its bolts; then the spark. The two legs of the head's way are two moves now, each on its own words.
-t = land(['head'], from(W('L3b', 'head') + .15, growOf('head')), 'L');
-export const HEAD_OVER = move('head over', rest(t), 14.6, 132);
+t = land(['head'], from(W('L3b', 'head') + .25, growOf('head')), 'L');
+export const HEAD_OVER = move('head over', rest(t), 6, 78);
 t = land(['plugBody', 'plugIns', 'plugStrap'], from(W('L3b', 'spark') - .1, G('plugBody'), HEAD_OVER[1] - P.lap), 'S');
 export const PLUG_SCREW = [r4(t), r4(t + P.boltTurn + P.torque)];   // the plug turns home like any bolt
 land(['gasket'], t - P.grow.S, 'S');
 export const BALL_T = r4(W('L3c', 'fuel') - .15), SPARK_T = W('L3c', 'spark');
-const MV_HEAD = move('head down', BALL_T + .5, 9.7, 132);
+const MV_HEAD = move('head down', BALL_T + .5, 7, 75);
 t = bolts(['hbolt1', 'hbolt4', 'hbolt2', 'hbolt3'], MV_HEAD[1]);
 const G2 = [r4(SPARK_T + .5), r4(SPARK_T + 2.1)];
 // shot 4: the spark shoves the piston down, it pumps twice (THETA) on "only goes up and down" and stops at the bottom; rod, bush, shell, the
@@ -155,20 +177,21 @@ t = land(['rod'], from(W('L4b', 'rod') + .2, G('rod'), PUMP[1] - P.lap), 'M'); c
 t = land(['bush', 'rshellU'], t, 'S');
 const MV_ROD = move('rod', t, 3, 93); BUILD.rod = MV_ROD[1];
 t = land(['pin', 'clipN', 'clipF'], then(MV_ROD[1]), 'S');
-const G3 = [r4(t), r4(t + 1.2)];
-//   the crank: the shaft first (journals and pin, "the crankshaft"), then the two offset arms with their counterweights ("its offset arms").
-//   Its first blocks stand while the camera settles; its seat; lower shells, caps and all six cap bolts as one train
-t = land(['shellUF'], G3[1] - P.grow.S, 'S');                       // the near upper shell has no saddle in the section: it goes on the journal once the crank is seated
-t = land(['journalR', 'crankPin', 'journalF'], from(W('L4c', 'crankshaft') - .35, G('journalR'), G3[0] + .6), 'M');
-t = land([['webR', 'cwR'], ['webF', 'cwF']], from(W('L4c', 'arms') - .6, G('webR'), then(t)), 'M');
-const MV_CRANK = move('crank', rest(t), 2.5, 96);
-t = land(['shellUN', 'shellLF', 'shellLN', 'rshellL', ['capF', 'capN'], 'rodCap'], MV_CRANK[1] - P.grow.S, 'S');
-t = bolts(['cbolt1', 'cbolt4', 'cbolt2', 'cbolt3', 'rbolt1', 'rbolt2'], BUILD.capF);
+//   v16: the big end in the order of the sentence, all in one hold (no glide in between). "The other end grips": the crank pin, the lower
+//   shell, the rod cap; "the crankshaft": the two journals in their saddles; "its offset arms": the webs with their counterweights, which
+//   join pin and journals (a built-up crank goes together in this order); then the lower shells, the main caps and all six bolts as one train
+t = land(['crankPin', 'rshellL', 'rodCap'], from(W('L4c', 'grips') + .05, G('rodCap') + P.step + G('crankPin') - P.lap, then(t)), 'S'); const GRIP = t;
+land(['shellUF', 'shellUN'], t, 'S');
+t = land(['journalR', 'journalF'], then(t), 'M');
+t = land([['webR', 'cwR'], ['webF', 'cwF']], from(W('L4c', 'arms') - .15, G('webR'), then(t)), 'M');
+const MV_CRANK = [r4(t), r4(t)];                                    // it is built in its place: no move, the moment it is complete
+t = land(['shellLF', 'shellLN', ['capF', 'capN']], t, 'S');
+t = bolts(['rbolt1', 'rbolt2', 'cbolt1', 'cbolt4', 'cbolt2', 'cbolt3'], BUILD.capF);
 const SPIN0 = r4(t - P.torque - P.ramp / 2);                        // the crank takes up its turn as the last bolt is torqued
 const G4 = [r4(t), r4(t + 1.2)];
 // shot 5: flywheel and ring-gear band, the slide onto the flange, six bolts in star order; it turns; then 48 teeth round its rim on "teeth"
 t = land(['fwDisc', 'ringGear'], early(G4[1]) + 2 * FR, 'L');
-const MV_FW = move('flywheel', rest(t), 12.6 * .8, 99.9);            // it slides 37 degrees away from the picture plane: .8 of it is seen
+const MV_FW = move('flywheel', rest(t), 8 * .8, 85);                // it slides 37 degrees away from the picture plane: .8 of it is seen
 export const FW_AT = MV_FW[0];                                      // from here on the flywheel turns with the crank
 t = bolts(['fbolt1', 'fbolt4', 'fbolt2', 'fbolt5', 'fbolt3', 'fbolt6'], MV_FW[1] - P.seed);
 const FW_RUN = r4(t - P.ramp / 2);                                  // it takes up speed over the last torque (a turn starts half a ramp before its key)
@@ -196,11 +219,11 @@ t = land(['springI', 'springE', 'retI', 'retE'], from(W('L7b', 'springs') - .15,
 const SHUT = SPRING_LOCK.E[3];
 const runner = (k, t0) => bolts(['rnb' + k + '1', 'rnb' + k + '2'], land(['runner' + k], t0, 'M'));
 runner('I', BUILD.valveI); runner('E', BUILD.valveE);                // the runners go on outside while the valves wait for their springs
-const G7 = [r4(SHUT), r4(SHUT + 1.2)];
+const G7 = [r4(rest(BUILD.bucketE)), r4(rest(BUILD.bucketE) + 1.1)];   // v16: the buckets land and rest before the camera leaves (v15 left as the valves snapped shut)
 // shot 8: the tower, the cam tube and lobes at the bench, into the tower, its cap and bolts; then the cam turns
-t = land(['towerF', 'towerN'], from(W('L8b', 'camshaft') - .6, G('towerF'), G7[0] + .7), 'L');
+t = land(['towerF', 'towerN'], from(W('L8b', 'camshaft') - .25, G('towerF'), G7[0] + .55), 'L');
 t = land(['camTube'], then(t), 'L');
-t = land(['lobeI', 'lobeE'], from(W('L8b', 'lobes') - .65, G('lobeI'), then(t)), 'M');
+t = land(['lobeI', 'lobeE'], from(W('L8b', 'lobes') - .45, G('lobeI'), then(t)), 'M');
 const MV_CAM = move('cam', rest(t), 9, 72);
 t = land(['camCapF', 'camCapN'], then(MV_CAM[1]), 'S');
 t = bolts(['kbolt1', 'kbolt2', 'kbolt3', 'kbolt4'], t);
@@ -227,9 +250,9 @@ const G9 = [r4(W('L9b', 'fast') - .05), r4(W('L9b', 'fast') + 2.2)];
 // sub-assemblies built at a bench point: offset (cm, world) from their place, and the move to the place [start, land]
 export const BENCH = {
   piston: { off: [0, 9.1, 0], move: MV_PISTON },                // skirt 2.7 cm over the bore mouth, on the bore axis
-  head: { off: [-4, 9.7, 14], over: HEAD_OVER, move: MV_HEAD }, // bench point (-4, 32, 14), axis vertical; over the bore first, then straight down
-  crank: { off: [0, -2.5, 0], move: MV_CRANK },                 // comes together under the saddles, then seats up (2.5 cm)
-  flywheel: { off: [-12.6, 0, 0], move: MV_FW },                // bench point (-22, 0, 0) on the crank axis
+  head: { off: [0, 13, 0], hover: [0, 7, 0], over: HEAD_OVER, move: MV_HEAD },   // v16: on the bore axis; down to 7 cm over the deck first, then home
+  crank: { off: [0, 0, 0], move: MV_CRANK },                    // v16: comes together in its place, round the crank pin the rod already grips
+  flywheel: { off: [-8, 0, 0], move: MV_FW },                   // bench point (-17.4, 0, 0) on the crank axis: bench and place fit one close frame
   cam: { off: [0, 9, 0], move: MV_CAM },                        // bench point (0, 44, 0), axis along x
 };
 // ───────── the voice lines and their subtitles ─────────
@@ -257,12 +280,19 @@ export const filmSpans = o => [o.f || [o.t0, o.t1]];
 // 720-degree cycle). RUN_V degrees a second; FIRE(n): the n-th last top centre of the running engine before the seam (one bang every half
 // turn, in firing order; n = 0 is cylinder 1's last bang).
 const TH0 = 40, RUN_V = 360, FIRE = n => DUR - TH0 / RUN_V - n * 180 / RUN_V;
-// shot 12: three more cylinders as kits, one per beat; each kit lands its sub-assemblies one step apart
-const KIT0 = W('L12', 'four') - .6;
-export const KITS = { 1: r4(KIT0), 2: r4(KIT0 + .5), 3: r4(KIT0 + 1) }, KIT_G = P.grow.M, kitGrow = id => VOX[id] ? P.vox.K : KIT_G;
-export const KIT_STEP = { throw: 0, block: 3, piston: 6, head: 9, cam: 12, bolts: 15 };   // frames after the beat (one PACE.step each)
-// the chain and its sprockets slide to the new front end in one move, always ahead of the next kit
-export const XEND = [[KITS[1] - .6, 0], [KITS[3], 39]];
+// shot 12: three more cylinders as kits. v16: one after the other instead of all at once. Each kit goes up as one wave from the crank to the
+// camshaft, the next one starts as the wave of the one before it reaches its last parts; every build keeps its PACE time.
+const KIT0 = W('L12', 'four') - 1.06;
+export const KITS = { 1: r4(KIT0), 2: r4(KIT0 + .9), 3: r4(KIT0 + 1.8) }, KIT_G = P.grow.M, kitGrow = id => VOX[id] ? P.vox.K : KIT_G;
+export const KIT_STEP = { throw: 0, block: 4, piston: 8, head: 12, valve: 15, cam: 17, bolts: 19 };   // frames after the kit's first landing
+// the chain and its sprockets slide out by one cylinder (13 cm) right before each kit, which then builds in the gap. [film time, cm] keys
+const SLIDE_D = moveDur(13, 290);
+export const XEND = [1, 2, 3].flatMap(k => { const b = KITS[k] - P.vox.K; return [[r4(b - SLIDE_D), 13 * (k - 1)], [r4(b), 13 * k]]; });
+// the closed engine (cover.js): whole at rest to 1.5 s, cut open to 3.25 s, closed again before the last frame, whole at rest into frame 0.
+// The cut starts on the block wall over cylinder 2, under the intake runners: the bangs of the first line are behind it.
+export const COVER_T = { open: [1.5, 3.25], shut: [r4(DUR - 1.9), r4(DUR - .6)] };
+export const COVER = { ...COVER0, cell: 2.05, seed: [.35, .43, .62] };
+export const coverAt = makeCover(COVER_T);
 
 // ───────── crank angle: one master clock (degrees, film time), continuous across every cut and across the seam ─────────
 // The keys are joined by straight lines and then averaged over PACE.ramp, so every change of speed is a smooth half-second ramp and no
@@ -280,13 +310,13 @@ export const THETA = [
   [W('L11a2', 'up') - .05, 4860], [W('L11b1', 'bang') - .05, 5040], [W('L11b2', 'up') - .05, 5220], [W('L11c', 'two') - .1, 5400],   // shot 11: one cycle, a stroke per line
   [W('L11c', 'one'), 5760], [LAST, 6480], [DUR + 2, 6480 + (DUR + 2 - LAST) * RUN_V],   // round to the one bang; shots 12-14: shot 1's speed, on shot 1's count
 ];
-const THETA1 = [[-2, TH0 - 2 * RUN_V], [(2160 - TH0) / RUN_V, 2160], [7.5, 2160]];   // shot 1: 3000 RPM at 1/50 = 1 turn/s; runs down for the come-apart
-const JUMPS = [[G3[0], 360], [G7[1], 360]];
+const TH_REST = 1920, THETA1 = [[-2, TH0 - 2 * RUN_V], [(TH_REST - TH0) / RUN_V, TH_REST], [STRIP_T.end + 1, TH_REST]];   // shot 1: 3000 RPM at 1/50 = 1 turn/s; v17: runs down over 4.97-5.47 s, 60 degrees short of the next bang
+const JUMPS = [[r4(BUILD.pin + .1), 360], [G7[1], 360]];
 const areaOf = keys => { const A = [0]; for (let k = 1; k < keys.length; k++) A[k] = A[k - 1] + (keys[k][0] - keys[k - 1][0]) * (keys[k][1] + keys[k - 1][1]) / 2;
   return t => { if (t <= keys[0][0]) return (t - keys[0][0]) * keys[0][1]; for (let k = 1; k < keys.length; k++) if (t <= keys[k][0]) return A[k - 1] + (t - keys[k - 1][0]) * (keys[k - 1][1] + lin(keys, t)) / 2; return A[A.length - 1] + (t - keys[keys.length - 1][0]) * keys[keys.length - 1][1]; }; };
 const A1 = areaOf(THETA1), A2 = areaOf(THETA), hw = PACE.ramp / 2;
-export const thetaRun = t => t < 7.5 ? (A1(t + hw) - A1(t - hw)) / (2 * hw) : (A2(t + hw) - A2(t - hw)) / (2 * hw);   // without the jumps
-export const thetaAt = t => t < 7.5 ? thetaRun(t) : thetaRun(t) + JUMPS.reduce((s, [at, d]) => t >= at ? s + d : s, 0);
+export const thetaRun = t => t < STRIP_T.end ? (A1(t + hw) - A1(t - hw)) / (2 * hw) : (A2(t + hw) - A2(t - hw)) / (2 * hw);   // without the jumps
+export const thetaAt = t => t < STRIP_T.end ? thetaRun(t) : thetaRun(t) + JUMPS.reduce((s, [at, d]) => t >= at ? s + d : s, 0);
 
 
 // ───────── camera (SCRIPT.md v5 Production Setup, "Camera"): one continuous take ─────────
@@ -296,21 +326,21 @@ export const thetaAt = t => t < 7.5 ? thetaRun(t) : thetaRun(t) + JUMPS.reduce((
 // second's (both run on past their ends), so position and speed are continuous everywhere. No cuts, whips, kicks or impacts.
 // HOLDS[k]: [tgt0, tgt1, d0, d1, az0, az1, el0, el1, subject]. Framings from the v5 solver, hand-tuned in v14.
 export const HOLDS = [
-  [[20.74, 14.06, 0.02], [20.74, 14.06, 0.02], 269, 248.3, 44, 41.5, 24, 22.3, "1 whole engine"],
-  [[0.12, 9.73, -0.01], [0.12, 9.73, -0.01], 155, 134.4, 37.1, 33.1, 17.8, 13.6, "2 block,  piston and rings at the bench"],
-  [[-2.4, 25.19, 7.05], [-2.4, 25.19, 7.05], 134.4, 130.6, 32.3, 35.5, 13.3, 12.6, "3 head,  plug,  gasket,  bolts"],
-  [[-0.09, 8.27, -0.07], [-0.09, 8.27, -0.07], 96.4, 90.3, 38.1, 41.3, 12, 12, "4 piston,  rod,  pin,  clips"],
-  [[1.15, -1.11, 0.56], [1.15, -1.11, 0.56], 90.3, 99.9, 43.1, 46.5, 12, 12, "4 crank,  caps,  rod cap"],
-  [[-15.33, 0.11, 0.35], [-15.33, 0.11, 0.35], 99.9, 99.9, 48.9, 52.3, 12, 12, "5 flywheel"],
-  [[-0.86, 19.84, 0.12], [-0.86, 19.84, 0.12], 81.6, 80.3, 55.3, 54.9, 12, 12, "6 chamber,  stuck gas"],
+  [[21, 15, 1], [21, 15, 1], 345, 318.4, 44, 41.5, 24, 22.3, "1 the closed engine, then its section"],
+  [[20, 15, 1], [19.4, 14.6, 1], 309, 302, 40.4, 39.6, 21.8, 21, "1b the section, stripped layer by layer"],
+  [[0.12, 11.4709, -0.01], [0.12, 15.4, -0.01], 115.1329, 105, 35.5557, 33.1, 16.1785, 13.6, "2 block,  piston and rings at the bench"],
+  [[0, 33.5, 0], [0, 29.5, 0], 79, 74, 32.3, 35.5, 13.3, 12.6, "3 head,  plug,  gasket,  bolts"],
+  [[0, 6.5, 0], [1.1, .5, .5], 86, 92, 38.1, 46, 12, 12, "4 piston,  rod,  pin,  crank,  caps"],
+  [[-13.2, 0.1, 0.35], [-11.2, 0.1, 0.35], 86, 84, 48.9, 52.3, 12, 12, "5 flywheel"],
+  [[-0.86, 19.84, 0.12], [-0.86, 19.84, 0.12], 81.6, 80.3, 53.4, 52, 12, 12, "6 chamber,  stuck gas"],
   [[-0.92, 28, 0.92], [-0.92, 28, 0.92], 61.5, 61.5, 50.6, 44, 12.3, 13.6, "7 guides and both valve trains"],
-  [[2.83, 38.79, -0.18], [2.83, 38.79, -0.18], 65, 73.8, 41.8, 38.4, 13.9, 12.8, "8 towers,  cam tube,  lobes,  caps,  bolts"],
-  [[9.11, 19.66, -1.76], [9.11, 19.66, -1.76], 120.9, 135.3, 35.6, 29, 11.9, 11, "9 sprockets,  chain,  tensioner"],
+  [[2.83, 38.79, -0.18], [2.83, 38.79, -0.18], 65, 79, 41.8, 38.4, 13.9, 12.8, "8 towers,  cam tube,  lobes,  caps,  bolts"],
+  [[9.11, 20.3, -1.76], [9.11, 20.3, -1.76], 127, 137, 35.6, 29, 11.9, 11, "9 sprockets,  chain,  tensioner"],
   [[-0.22, 16.58, 0.51], [-0.22, 16.58, 0.51], 139.8, 179.9, 23.5, 33.4, 10.6, 13.2, "10 whole cylinder: runs,  four strokes"],
-  [[20.74, 13.55, 0.07], [20.74, 13.55, 0.07], 289.5, 317.1, 38.4, 49.8, 14.2, 18.8, "12 inline four,  kits"],
+  [[20.74, 14, 0.07], [20.74, 24, 0.07], 289.5, 317.1, 38.4, 49.8, 14.2, 18.8, "12 inline four,  kits"],
 ];
 // the glides between them. G1-G9: the schedule above
-export const GLIDES10 = [[2.8, 7.43], G1, G2, G3, G4, G5, G6, G7, G8, G9, [W('L11b2', 'gas'), KITS[1] + .1], [W('L13b', 'hundred') + .3, DUR - 1.2]].map(g => g.map(r4));
+export const GLIDES10 = [[2.8, 3.9], [5.7, 9.5], G1, G2, G4, G5, G6, G7, G8, G9, [W('L11b2', 'gas'), XEND[1][0] - .02], [W('L13b', 'hundred') + .3, DUR - 1.2]].map(g => g.map(r4));
 const hold = ([g0, g1, d0, d1, a0, a1, e0, e1, name], t0, t1) => ({ t0, t1, a: { tgt: g0, d: d0, az: a0, el: e0 }, b: { tgt: g1, d: d1, az: a1, el: e1 }, name });
 export const CAM10 = HOLDS.map((h, k) => hold(h, k ? GLIDES10[k - 1][1] : 0, GLIDES10[k][0]));
 // v15, the seam: the last hold is hold 1 itself, one film length later: the camera glides onto the path that leads into frame 0
@@ -320,8 +350,13 @@ function holdAt(h, t) {                                            // a hold's d
   const u = (t - h.t0) / (h.t1 - h.t0), a = h.a, b = h.b;
   return { tgt: a.tgt.map((v, j) => v + (b.tgt[j] - v) * u), ld: Math.log(a.d) + Math.log(b.d / a.d) * u, az: a.az + (b.az - a.az) * u, el: a.el + (b.el - a.el) * u };
 }
+// the slow sway (choice A of 2026-12-18): 8 whole swings over the film, +-10 degrees of azimuth where the path leaves room, +-1 degree of
+// elevation, laid over the finished path; the holds and glides keep their times. amp: render/sway_fit.py on the path below (pathAt)
+export const SWAY_AMP = [8.49, 9.35, 9.63, 9.16, 8.66, 9.02, 8.93, 9.51, 9.58, 8.82, 8.12, 9.23, 9.58, 9.39, 9.49, 8.58, 7.74, 9.04, 9.34, 8.35, 7.43, 8.86, 9.04, 9.32, 9.54, 8.85, 7.17, 8.37, 9.18, 8.35, 7.51, 8.47];
+export const sway = makeSway({ DUR, amp: SWAY_AMP });
 // the camera at t (film time): { tgt, d, az, el, fov } (pure; render/frame.mjs and engine.js both call it)
-export function camAt(t) {
+export function camAt(t) { const c = pathAt(t), s = sway(t); return { ...c, az: c.az + s.az, el: c.el + s.el }; }
+export function pathAt(t) {
   let k = 0; while (k < GLIDES10.length && t >= GLIDES10[k][1]) k++;
   let c = holdAt(CAM10[k], t);
   if (k < GLIDES10.length && t > GLIDES10[k][0]) {                  // inside the glide k (between holds k and k + 1)
@@ -342,39 +377,40 @@ const B = (html, t0, t1, o = {}) => ({ html, t0, t1, ...o });
 const b0 = id => { const w = NB.ring[id] || NB.bolt[id] || NB.keeper[id]; return w ? w[0] : SLIDES[id] ? SLIDES[id].at - GROW[id] : BUILD[id] - GROW[id]; };   // when a piece first shows
 const T0 = k => k === 1 ? 0 : k > 14 ? DUR : r4(Math.ceil((TIMING.shots[k][0] - .1) * FPS - .01) / FPS);   // a shot runs from 0.1 s before its first word, on a whole frame (SCRIPT.md timecodes)
 const shot = (id, o) => ({ id, t0: T0(id), t1: T0(id + 1), ...o });
+const LABEL1 = Math.max(W('L1a', 'car'), COVER_T.open[0] + 1.25);   // its leader points at the flywheel: it waits until the cut has laid that bare
 const FIG1 = 'FIG. 1 · 3000 RPM · SLOW MOTION 1/50', OVER = T0(14);   // shots 1 and 14 show the same line: the end is the beginning
 const spent = (th, t) => [{ kind: 'out', n: Math.round(44 * (1 - ease((t - GAS_OUT[0]) / (GAS_OUT[1] - GAS_OUT[0])))) }];
 
 export const SHOTS = [
-  shot(1, { fig: FIG1, cyls: [0, 1, 2, 3], charge: AUTO4, spark: 'auto', axle: [W('L1b', 'moves'), 6.35],
-    labels: [L('CAR ENGINE', 'MOVES YOUR CAR', [-9.4, 7.5, 4.2], W('L1a', 'car'), 7.25, { bx: 120, by: 336, sys: 'trans' })],
-    big: [B('100', W('L1a', 'hundred'), 7.25, { x: 888, y: 340, size: 96, color: '#E2B04A', right: 1 }), B('BANGS PER SECOND', W('L1a', 'bangs'), 7.25, { x: 888, y: 452, size: 24, right: 1 }),
-          B('395 PARTS', 7.25, 9.4, { x: 120, y: 336, size: 64 })] }),
+  shot(1, { fig: FIG1, cyls: [0, 1, 2, 3], charge: AUTO4, spark: 'auto', axle: [W('L1b', 'moves'), STRIP_T.rest],
+    labels: [L('CAR ENGINE', 'MOVES YOUR CAR', [-9.4, 7.5, 4.2], LABEL1, STRIP_T.rest, { bx: 120, by: 336, sys: 'trans' })],
+    big: [B('100', W('L1a', 'hundred'), STRIP_T.rest, { x: 888, y: 340, size: 96, color: '#E2B04A', right: 1 }), B('BANGS PER SECOND', W('L1a', 'bangs'), STRIP_T.rest, { x: 888, y: 452, size: 24, right: 1 }),
+          B('395 PARTS', W('L1b', 'so'), STRIP_T.end - 4 * FR, { x: 888, y: 340, size: 64, right: 1 })] }),
 
   shot(2, { fig: 'FIG. 2 · ONE CYLINDER', cyls: [0],
-    labels: [L('CYLINDER', null, [-1, 14, 5.2], BUILD.liner, G1[0], { keep: 1, bx: 888, by: 700, right: 1, sys: 'steel' }),
+    labels: [L('CYLINDER', null, [-1, 14, 5.2], b0('liner') + .1, G1[0], { keep: 1, bx: 888, by: 700, right: 1, sys: 'steel' }),
              L('PISTON RINGS', 'TOP · SECOND · OIL', '#ringOil', b0('ringOil'), MV_PISTON[0], { bx: 888, by: 560, right: 1, sys: 'steel' }),
-             L('PISTON', '3 RINGS', [0, 'crown', 0], MV_PISTON[0] + .2, HEAD_OVER[1], { keep: 1, bx: 888, by: 760, right: 1, sys: 'energy' })] }),
+             L('PISTON', '3 RINGS', [0, 'crown', 0], b0('piston') + .1, b0('head') + .1, { keep: 1, bx: 888, by: 760, right: 1, sys: 'energy' })] }),
 
   shot(3, { fig: 'FIG. 3 · AIR, FUEL, SPARK', cyls: [0],
     charge: (th, t) => t < SPARK_T ? [{ kind: 'drop', n: 56, t0: BALL_T, t }] : [{ kind: 'burn', n: 50 }],
     spark: (th, t) => t >= SPARK_T && t < SPARK_T + .7 ? 0 : -1,
-    labels: [L('CYLINDER HEAD', null, '#head', b0('head') + .1, HEAD_OVER[0] + .25, { pin: ['R', 0], right: 1, sys: 'steel' }),
-             L('SPARK PLUG', null, '#plugIns', b0('plugIns'), T0(4), { pin: ['L', 0], sys: 'steel' }),
-             // v15: FUEL and AIR are up only while the balls are fuel and air (both end before the spark turns them into fire), stay lit together, and stand left, clear of the chamber
-             L('FUEL', null, null, BALL_T + .2, SPARK_T - .1, { ball: [0, 29], pin: ['L', -.4], pair: 'charge', sys: 'energy' }),
-             L('AIR', null, null, W('L3c', 'air'), SPARK_T - .1, { ball: [0, 26], pin: ['L', 1], pair: 'charge', sys: 'trans' })] }),
+    labels: [L('CYLINDER HEAD', null, '#head', b0('head') + .1, HEAD_OVER[0] + .25, { pin: ['R', 3], right: 1, sys: 'steel' }),
+             L('SPARK PLUG', null, '#plugIns', b0('plugIns'), T0(4), { pin: ['L', -2], sys: 'steel' }),
+             // v15: FUEL and AIR are up only while the balls are fuel and air (both end before the spark turns them into fire), stand left, clear of the chamber
+             L('FUEL', null, null, BALL_T + .2, W('L3c', 'air') + .6, { ball: [0, 29], keep: 1, bx: 120, by: 900, sys: 'energy' }),
+             L('AIR', null, null, W('L3c', 'air'), SPARK_T - .1, { ball: [0, 26], keep: 1, bx: 120, by: 980, sys: 'trans' })] }),
 
   shot(4, { fig: 'FIG. 4 · UP AND DOWN BECOMES SPIN', cyls: [0], charge: th => [th < 1440 ? null : chargeAt(0, Math.min(th, 1620))],
-    labels: [L('CONNECTING ROD', 'WRIST PIN', 'rod', b0('rod') + .1, G3[0] + .6, { pin: ['L', -1], sys: 'trans' }),
-             L('CRANKSHAFT', 'WEBS · COUNTERWEIGHTS', '#webR', b0('journalR'), G4[0] + .5, { pin: ['L', -1], sys: 'trans' }),
-             L('MAIN BEARINGS', 'SHELLS · CAPS · 4 BOLTS', '#shellUN', b0('shellUN'), G4[0], { pin: ['L', -2], sys: 'steel' }),
-             L('ROD CAP', 'BEARING · 2 BOLTS', '#rodCap', b0('rbolt1'), G4[0] + .45, { bx: 120, by: 560, sys: 'trans' })] }),
+    labels: [L('CONNECTING ROD', 'WRIST PIN', 'rod', b0('rod') + .1, b0('crankPin') + .1, { pin: ['L', -1], sys: 'trans' }),
+             L('CRANKSHAFT', 'WEBS · COUNTERWEIGHTS', '#journalF', b0('journalF'), b0('shellLF') + .6, { pin: ['L', -2], sys: 'trans' }),
+             L('MAIN BEARINGS', 'SHELLS · CAPS · 4 BOLTS', '#capN', b0('shellLF'), G4[0] + .5, { pin: ['L', -1], sys: 'steel' }),
+             L('ROD CAP', 'ROUND THE CRANK PIN', '#rodCap', b0('crankPin') + .1, b0('webR'), { pin: ['L', 0], sys: 'trans' })] }),
 
   shot(5, { fig: 'FIG. 5 · FLYWHEEL', cyls: [0], charge: th => [chargeAt(0, Math.min(th, 1620))],
     labels: [L('FLYWHEEL', 'HEAVY RIM', 'fw', b0('fwDisc') + .2, b0('fbolt1'), { keep: 1, bx: 120, by: 400, sys: 'trans' }),
-             L('FLYWHEEL BOLTS', 'STAR ORDER', '#fbolt1', b0('fbolt1'), TEETH0, { pin: ['L', -2], sys: 'steel' }),
-             L('RING GEAR', '48 TEETH', '#ringGear', TEETH0, G5[0] + .7, { bx: 120, by: 400, sys: 'trans' })] }),
+             L('FLYWHEEL BOLTS', 'STAR ORDER', '#fbolt4', b0('fbolt4'), TEETH0, { pin: ['L', -2], sys: 'steel' }),
+             L('RING GEAR', '48 TEETH', [-9.4, 0, 8.1], TEETH0, G5[0] + .7, { pin: ['L', -1], sys: 'trans' })] }),
 
   shot(6, { fig: 'FIG. 6 · STUCK GAS', cyls: [0], charge: () => [{ kind: 'out', n: 44 }],
     labels: [L('BURNT GAS', 'TRAPPED', [1.5, 'crown+2', -3.0], W('L6', 'burnt'), T0(7), { bx: 888, by: 560, right: 1, sys: 'steel' })],
@@ -382,18 +418,19 @@ export const SHOTS = [
 
   shot(7, { fig: 'FIG. 7 · VALVES', cyls: [0], charge: spent,
     labels: [L('INTAKE VALVE', 'AIR IN', 'valveI', SLIDES.valveI.at, W('L7b', 'snap'), { pin: ['L', 1], own: 1, sys: 'intake' }),
-             L('EXHAUST VALVE', 'GAS OUT', 'valveE', SLIDES.valveE.at, W('L8b', 'lobes'), { pin: ['R', 0], own: 1, right: 1, sys: 'exhaust' }),
-             L('VALVE SPRING', '2 KEEPERS', 'springE', b0('springE'), W('L8b', 'with'), { pin: ['L', 0], own: 1, right: 1, sys: 'exhaust' })] }),
+             L('EXHAUST VALVE', 'GAS OUT', 'valveE', SLIDES.valveE.at, G7[0] + .7, { pin: ['R', 0], own: 1, right: 1, sys: 'exhaust' }),
+             L('VALVE SPRING', '2 KEEPERS', 'springE', b0('springE'), G7[0] + .7, { pin: ['L', 0], own: 1, right: 1, sys: 'exhaust' })] }),
 
   shot(8, { fig: 'FIG. 8 · CAMSHAFT', cyls: [0], charge: th => [th < 2880 + 360 ? null : chargeAt(0, th)],   // the spent gas left in shot 7: empty until the intake lobe opens
-    labels: [L('CAMSHAFT', 'IN ITS TOWER', 'camL', b0('camTube') + .1, G8[0] + .6, { pin: ['R', -2], sys: 'ctrl' }),
-             L('CAM CAP', '2 BOLTS', '#camCapF', b0('camCapF'), CAM_RUN, { bx: 120, by: 400, sys: 'ctrl' }),
+    labels: [L('CAM TOWER', null, [-3.5, 34.5, 2.2], b0('towerF'), b0('camTube') + .1, { pin: ['L', -4], sys: 'steel' }),
+             L('CAMSHAFT', 'IN ITS TOWER', '#camTube', b0('camTube') + .1, G8[0] + .6, { pin: ['R', -2], sys: 'ctrl' }),
+             L('CAM CAP', '2 BOLTS', [-3.6, 37.2, 1.6], b0('camCapF'), CAM_RUN, { bx: 120, by: 400, sys: 'ctrl' }),
              L('EGG-SHAPED LOBES', null, 'lobeE', CAM_RUN, G8[1] - .2, { pin: ['R', -4], right: 1, sys: 'exhaust' })] }),
 
   shot(9, { fig: 'FIG. 9 · TIMING CHAIN', cyls: [0], charge: th => [chargeAt(0, th)],
     labels: [L('CAM SPROCKET', '32 TEETH', 'sprCam', b0('sprCam') + .3, G9[0] + .7, { pin: ['L', 0], right: 1, sys: 'trans' }),
-             L('CRANK SPROCKET', '16 TEETH', 'sprCrank', b0('sprCrank'), G9[0] + .7, { pin: ['L', 0], right: 1, sys: 'trans' }),
-             L('TIMING CHAIN', '80 LINKS', 'chainL', CHAIN_WRAP[0], G9[0] + .7, { bx: 120, by: 640, sys: 'trans' }),
+             L('CRANK SPROCKET', '16 TEETH', '#sprCrank', b0('sprCrank'), G9[0] + .7, { pin: ['L', 0], right: 1, sys: 'trans' }),
+             L('TIMING CHAIN', '80 LINKS', [10, .5, -3.6], CHAIN_WRAP[0], G9[0] + .7, { bx: 120, by: 640, sys: 'trans' }),
              L('HALF SPEED', null, null, CHAIN_RUN, G9[0] + 1.6, { bx: 120, by: 880 })],
     big: [B('2 : 1', CHAIN_RUN, G9[0] + 1.6, { x: 888, y: 960, size: 96, color: '#E2B04A', right: 1 })] }),   // v4: right, clear of the engine (the front end is framed left)
 
@@ -413,11 +450,11 @@ export const SHOTS = [
 
   shot(13, { fig: 'FIG. 13 · 50 TURNS / SECOND', cyls: [0, 1, 2, 3], charge: AUTO4, spark: 'auto',
     focus: [[FIRE(17), FIRE(16), 1], [FIRE(16), FIRE(15), 0], [FIRE(15), FIRE(14), 2], [FIRE(14), W('L13b', 'four'), 3]],   // each cylinder in turn, on its own bang; all four again on "four"
-    big: [B('3000 RPM', W('L13a', 'rpm'), OVER, { x: 120, y: 336, size: 64 }),
-          B('25 / SECOND', W('L13a', 'twenty-five'), OVER, { x: 120, y: 412, size: 64, color: '#E2B04A' }),
-          B('PER CYLINDER', W('L13a', 'twenty-five'), OVER, { x: 888, y: 436, size: 16, color: '#8F86B3', right: 1 }),
-          B('x 4', W('L13b', 'four'), OVER, { x: 888, y: 336, size: 64, right: 1 }),
-          B('= 100 / SECOND', W('L13b', 'hundred'), W('L14a', 'explosions') + .5, { x: 120, y: 488, size: 64, color: '#E8472A' })] }),
+    big: [B('3000 RPM', W('L13a', 'rpm'), OVER, { x: 120, y: 336, size: 48 }),   // v16: three short rows over the engine, which the camera lets sink under them
+          B('25 / SECOND', W('L13a', 'twenty-five'), OVER, { x: 120, y: 392, size: 48, color: '#E2B04A' }),
+          B('PER CYLINDER', W('L13a', 'twenty-five'), OVER, { x: 888, y: 408, size: 16, color: '#8F86B3', right: 1 }),
+          B('x 4', W('L13b', 'four'), OVER, { x: 888, y: 336, size: 48, right: 1 }),
+          B('= 100 / SECOND', W('L13b', 'hundred'), W('L14a', 'explosions') + .5, { x: 120, y: 448, size: 48, color: '#E8472A' })] }),
 
   shot(14, { fig: FIG1, cyls: [0, 1, 2, 3], charge: AUTO4, spark: 'auto' }),   // shot 1's picture again: nothing lands, closes or signs off
 ];

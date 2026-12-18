@@ -1,4 +1,4 @@
-// Voice against picture (v15; run from the library root): node films/dark-cel-mechanism-test/render/sync_audit.mjs [out.txt]
+// Voice against picture (v15; run from the library root): node films/engine-four-stroke/render/sync_audit.mjs [out.txt]
 // 1. every named part: when its word starts (timing.json) and when the part lands or the action starts, measured on the posed engine
 //    (window.POSE) where it can be, else taken from the schedule in shots.js. Over 0.40 s apart is a miss.
 // 2. the stretches in which nothing in the frame moves or builds (the camera's own drift does not count). Exits 1 if one is over 1.0 s.
@@ -13,7 +13,7 @@ const at = t => R[Math.min(N - 1, Math.max(0, Math.round(t * HZ)))], first = (t0
 const y = id => (a, b) => b && a.P[id] && b.P[id] ? a.P[id].c[1] - b.P[id].c[1] : 0;                     // rise of a piece in one sample
 const turning = (a, b) => b && Math.abs(a.th - b.th) * HZ > 40;
 const rows = [
-  ['L1b', 'apart', 0, 'engine starts to come apart', first(6, (a, b) => a.P.head.c[1] - b.P.head.c[1] > .01)],
+  ['L1b', 'so', 0, 'strip-down: the chain goes', first(5, a => a.links.some(v => v < 1))], ['L1b', 'apart', 0, 'the first head is gone', first(6, a => !a.P['head@4'])],
   ['L2b', 'cylinder', 0, 'liner', BUILD.liner], ['L2b', 'hole', 0, 'block complete round the bore', BUILD.ring4],
   ['L2c', 'piston', 0, 'piston', BUILD.piston], ['L2c', 'rings', 0, 'top ring', BUILD.ringTop], ['L2c', 'tight', 0, 'piston and rings home in the bore', BENCH.piston.move[1]],
   ['L3b', 'head', 0, 'cylinder head', BUILD.head], ['L3b', 'top', 0, 'head over the bore', BENCH.head.over[1]], ['L3b', 'spark', 0, 'spark plug', BUILD.plugIns],

@@ -1,4 +1,4 @@
-// The seam check (v15; run from the library root): node films/dark-cel-mechanism-test/render/loop_check.mjs [out.txt]
+// The seam check (v15; run from the library root): node films/engine-four-stroke/render/loop_check.mjs [out.txt]
 // The film loops, so the step from the last frame to frame 0 must be an ordinary frame step. Three tests; exits 1 if one fails:
 //  1. voice: no gap between two takes, the seam included, is over 0.30 s (audio/voice/draft3/timing.json)
 //  2. state: the steps last -> 0 of camera, crank, cam, chain, gas balls and piece positions against the steps beside it

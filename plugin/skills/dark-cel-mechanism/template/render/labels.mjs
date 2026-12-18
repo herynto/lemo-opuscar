@@ -1,4 +1,4 @@
-// Label check for v4 (run from the library root): node films/dark-cel-mechanism-test/render/labels.mjs [out.txt]
+// Label check for v4 (run from the library root): node films/engine-four-stroke/render/labels.mjs [out.txt]
 // Prints the placer's LAYOUT_FAIL (labels whose best box still lies over a part or whose leader crosses one; the camera never moves
 // for them) and, every 1/4 s of the film, each text box over a part (window.CHECK: share of the box over the part mask), grouped
 // into time spans per text.

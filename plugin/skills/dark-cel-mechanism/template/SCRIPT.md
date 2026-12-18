@@ -1,9 +1,32 @@
-# How a 4-stroke car engine works, built part by part: production script (v15)
+# How a 4-stroke car engine works, built part by part: production script (v17)
 
-Approved: by the user, 2026-12-18 (v15 narration and loop seam, heard in the draft)   Formula: cutaway-mechanism (adapted: no hands, a build-up instead of one opened device; see Known flaws)   Language: English (spoken register, short sentences; subtitles English; labels English)
+Approved: by the user, 2026-12-18 (v15 narration and loop seam, heard in the draft; v16 and v17 keep that narration; the user reviewed v16 and asked for a tidier strip-down, and approved v17)   Formula: cutaway-mechanism (adapted: no hands, a build-up instead of one opened device; see Known flaws)   Language: English (spoken register, short sentences; subtitles English; labels English)
 Speech rate: measured from the v15 takes (`audio/voice/draft3/timing.json`): 3.49 words/s of speech, 3.22 words/s over the film.
 
 <!-- Labels stay in English. Everything written into the fields is in the film's language where it is film text. -->
+
+## v17 (2026-12-18): what changes
+
+The user on v16: from about 7 s everything disappears at once; the parts should go away like a reveal of the engine's insides. Only 00:02.80-00:09.50 changes (the camera from 2.80, the engine from 4.96); narration, subtitles, length and everything from shot 3 on are v16's.
+
+- **Strip-down instead of come-apart.** Nothing flies off. Seven layers leave from the outside in, each in its place: the voxel build run backwards, small pieces shrink to a dot, bolts turn out first (`shots.js` STRIP, `engine.js` leftOf). Inside a layer the pieces go from cylinder 4 to cylinder 1. Layers, first piece starts to last piece gone: runners 4.96-5.52, timing chain 5.50-6.04, camshaft 5.92-6.52, head and valves 6.29-6.90, cylinder block with its side plates 6.71-7.27, pistons and rods 7.04-7.60, crankshaft and flywheel 7.38-8.08. The side plates go with the block, not last: they stand in front of the crank and hide it.
+- **The engine stops earlier:** the crank runs down over 4.97-5.47 s and stands 60 degrees short of the next bang; the gas dies out ball by ball.
+- **Camera:** it stays on the whole engine until 5.70 s, then glides to the bench until 9.50 s (v16: 2.80-7.43 s). The block of shot 2 is built during the end of that glide.
+- **Labels:** CAR ENGINE, 100 and BANGS PER SECOND leave as the engine stops (5.50); 395 PARTS stands top right from "so" (5.66) until the flywheel goes (7.92).
+- **Sound:** one soft hit a cylinder in the material of the part that goes, ratchet clicks, link and tooth ticks, and a thin bed of ticks, per layer. The rising air and the fly-out air are gone.
+
+## v16 (2026-12-18): what changes
+
+The narration, its word times, the subtitles and the length (86.0 s) are v15's, untouched. The older sections below are history where they differ from this one; the shot blocks are corrected to v16.
+
+- **Whole engine at both ends.** Frame 0 is the closed engine. Small blocks cut the camera-side half away over 00:01.50-00:03.25 and close it again over 01:24.10-01:25.40; it is whole and at rest before the last frame. This replaces v15 rule 3's "no closing reveal": the cut is part of the loop.
+- **Slow sway.** 8 whole swings over the film (10.75 s each), up to 10 degrees of azimuth to each side and 1 degree of elevation, laid over the camera path. The amplitude is eased (7.2-9.6 degrees, `shots.js` SWAY_AMP, fitted by `render/sway_fit.py`) so that path and sway together stay at 0.246 degrees a frame.
+- **Closer, centred builds.** Shot 3 builds the head over its own cylinder instead of in the far left corner, at d 79-74 (v15: 134-131). Shot 5 builds the flywheel 8 cm from its flange at d 86-84 (v15: 12.6 cm, d 100), so it ends in the middle of the frame. Shot 4 is one hold instead of two with a glide between them.
+- **"Grips" on its word.** Crank pin, lower shell and rod cap come first, then journals, webs, main caps and bolts (v15: the cap closed 2.9 s after the word).
+- **Shot 12 can be followed.** One kit after another, 0.9 s apart, each a wave from the crank to the camshaft; the chain slides out one cylinder at a time. Every build keeps its PACE time.
+- **Shot 13's numbers stand clear of the engine:** 48 px rows over it while the camera lets it sink.
+- **Labels.** One bright label at a time (FUEL and AIR no longer share the light), on the part being built; CAM TOWER is new; CAR ENGINE waits until the cut has laid its part bare.
+- **Sound.** Cast-iron and aluminium ticks follow the blocks of both cuts, with a soft seat at the close. Every effect stays at least 6 dB under the voice, hit by hit. Bang recordings that crackle first now boom on the event, not 50 ms after it.
 
 ## v15 rules (for the build that follows)
 
@@ -43,7 +66,7 @@ The picture is built to these (2026-12-18); Movement, Visual, label and Sound ti
 | 00:20.93 | L4a "up" | piston pumps alone |
 | 00:22.16 | L4b "rod" | rod |
 | 00:23.16 | L4b "pin" | wrist pin |
-| 00:24.77 | L4c "grips" | rod grips the crank (big-end cap) |
+| 00:24.77 | L4c "grips" | rod grips the crank pin (big-end cap) |
 | 00:25.25 | L4c "crankshaft" | crankshaft |
 | 00:26.51 | L4c "arms" | webs, the offset arms |
 | 00:28.29 | L4c "spin" | the crank spins |
@@ -240,22 +263,26 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 
 - **Timecode:** 00:00.00-00:07.08
 - **Duration:** 7.08 s
-- **Shot type:** wide on the whole running engine, held; ends on an exploded view
+- **Shot type:** wide on the whole running engine, held; then stripped layer by layer
 - **Angle:** three-quarter, from about 18 degrees high (close) to 26 degrees high (wide), along the row of cylinders
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** the whole running engine holds with a slow drift, then the camera pushes in on the first cylinder while the engine comes apart. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 00:00.00-00:02.80 hold 1 (whole engine): target (20.74, 14.06, 0.02), d 269 → 248.3, az 44 → 41.5, el 24 → 22.3
-  - 00:02.80-00:07.43 glide 1 → 2 (smootherstep, 4.63 s)
-- **Composition (v5):** Frame 0: the engine fills the frame width, centred round row 850, the row of four running diagonally with the flywheel left and the chain right; the tag, the 100 and the subtitle sit over the engine where they fall. On the push the engine runs off the left and right edges, which is fine while the 100 lands and the engine comes apart; the exploded parts hang round the block framing and fly out.
+- **Movement (v17):** the closed engine holds with a slow drift while the cut opens it; the camera stays on the whole engine for the first layers of the strip-down, then pushes in on the first cylinder. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 00:00.00-00:02.80 hold 1 (the closed engine, then its section): target (21, 15, 1), d 345 → 318.4, az 44 → 41.5, el 24 → 22.3
+  - 00:02.80-00:03.90 glide 1 → 1b (smootherstep, 1.10 s)
+  - 00:03.90-00:05.70 hold 1b (the section): target (20, 15, 1) → (19.4, 14.6, 1), d 309 → 302, az 40.4 → 39.6, el 21.8 → 21
+  - 00:05.70-00:09.50 glide 1b → 2 (smootherstep, 3.80 s)
+- **Composition (v16):** Frame 0: the closed engine fills 85 % of the frame width, centred round row 850; the tag, the 100 and the subtitle sit over the engine where they fall. On the push the front end runs off the right edge only as its own pieces leave.
 - **Lighting:** key light from the upper left, plinth and grid floor lit by it; the combustion in each cylinder is the only accent
-- **Visual (v15):** Frame 0 already moves: the finished four-cylinder engine, cut open, runs in slow motion; cylinder 3 fires at 00:00.36, then 4, 2, 1 every half second. CAR ENGINE MOVES YOUR CAR pops on "car" (00:01.68), the gold 100 on "hundred" (00:02.66), BANGS PER SECOND on "bangs". On "moves your car" a dashed line shows the power leaving along the axle. The crank runs down over 00:05.6-00:06.1 and from 00:06.35 ("apart") the engine comes apart in reverse build order, every piece along its own axis; 395 PARTS pops at 00:07.25 and the pieces fly out until 00:07.60.
+- **Visual (v16):** Frame 0 is the whole engine, closed; its pulleys turn. From 00:01.50 a front of small blocks cuts the camera-side half away, first over the block wall, and by 00:03.25 the section runs in slow motion behind it, one bang every half second. CAR ENGINE MOVES YOUR CAR waits until its flywheel is laid bare (00:02.75), the gold 100 pops on "hundred" (00:02.66), BANGS PER SECOND on "bangs". On "moves your car" a dashed line shows the power leaving along the axle. The crank runs down over 00:04.97-00:05.47. From 00:04.96 the engine is stripped in seven layers from the outside in (times in the v17 section), each in its place by the voxel build run backwards, from cylinder 4 to cylinder 1, so each layer lays bare the next: pistons in their open bores, then pistons and rods on the bare crank, then the crank alone, last the flywheel. 395 PARTS pops on "so" (00:05.66).
 - **Loop (v15):** frame 0 is also the frame after the last one. Voice starts on sample 0 (v14: 0.2 s), the FIG. 1 line and the first subtitle are up on frame 0 with no pop.
-- **Transition:** the camera pushes in over 00:02.80-00:07.43 while the parts come apart (00:06.35) and fly out (00:07.20-00:07.60); the first blocks of the side plate stand at 00:07.60
+- **Transition:** the camera pushes in over 00:05.70-00:09.50; the first blocks of the side plate stand at 00:07.60 while the flywheel, clear of them, is the last to go (00:08.08)
 - **Narration (VO):** "At three thousand RPM, a car engine sets off a hundred bangs a second." / "That's what moves your car, so let's take one apart." (24 words · draft3: L1a 00:00.00-00:04.02, L1b 00:04.12-00:06.92)
 - **Delivery (VO):** L1a: bright, leaning in, a little amazed; stress "hundred"; contour rising to "hundred", falling on "second"; pace normal; no pause. Second half of the loop take: it starts at once, with no breath before "At" | L1b: matter-of-fact, then inviting; stress "moves" and "apart"; contour level on "car", falling on "apart"; pace normal
-- **On-screen text:** `FIG. 1 · 3000 RPM · SLOW MOTION 1/50` (fig); `CAR ENGINE MOVES YOUR CAR` (tag); `100` (display); `BANGS PER SECOND` (display); `395 PARTS` (display, 64 px, top-left); `At 3,000 RPM, a car engine / sets off 100 bangs a second.` (subtitle; in at 00:00.00, out at 00:04.11); `That's what moves your car, / so let's take one apart.` (subtitle; in at 00:04.11, out at 00:07.13) Label times (film s): CAR ENGINE 1.68-7.25; 100 2.65-7.25; BANGS PER SECOND 3.04-7.25; 395 PARTS 7.25-9.40.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
-  - `BANG`: 12 of them, 00:00.36-00:05.96
+- **On-screen text:** `FIG. 1 · 3000 RPM · SLOW MOTION 1/50` (fig); `CAR ENGINE MOVES YOUR CAR` (tag); `100` (display); `BANGS PER SECOND` (display); `395 PARTS` (display, 64 px, top-right); `At 3,000 RPM, a car engine / sets off 100 bangs a second.` (subtitle; in at 00:00.00, out at 00:04.11); `That's what moves your car, / so let's take one apart.` (subtitle; in at 00:04.11, out at 00:07.13) Label times (film s): CAR ENGINE 2.75-5.50; 100 2.65-5.50; BANGS PER SECOND 3.04-5.50; 395 PARTS 5.66-7.92.
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+  - `BANG`: 10 of them, 00:00.36-00:04.86
+  - cover cut open: cast-iron and aluminium ticks with the blocks, 00:01.50-00:03.25
+  - strip-down, 00:04.96-00:08.08, per layer: steel (runners), chain links and gear teeth, steel and ratchet (camshaft), aluminium, spring and ceramic (head), cast iron (block), aluminium and steel (pistons, rods), steel (crank, flywheel)
 
 ### Shot 02 · The question, the block and the piston, piece by piece
 
@@ -264,25 +291,25 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** medium on the block and the piston bench, held, with a slow push
 - **Angle:** three-quarter, 12-16 degrees high
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** the block with the piston at its bench above it; a slow drift and push. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 00:02.80-00:07.43 glide 1 → 2 (smootherstep, 4.63 s)
-  - 00:07.43-00:12.67 hold 2 (block, piston and rings at the bench): target (0.12, 9.73, -0.01), d 155 → 134.4, az 37.1 → 33.1, el 17.8 → 13.6
-  - 00:12.67-00:13.87 glide 2 → 3 (smootherstep, 1.20 s)
+- **Movement (v16):** the block with the piston at its bench above it; a slow drift and push. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 00:05.70-00:09.50 glide 1b → 2 (smootherstep, 3.80 s)
+  - 00:09.50-00:12.79 hold 2 (block, piston and rings at the bench; v16's path from here on): target (0.1, 11.5, 0) → (0.1, 15.4, 0), d 115 → 105, az 35.6 → 33.1, el 16.2 → 13.6
+  - 00:12.79-00:13.99 glide 2 → 3 (smootherstep, 1.20 s)
 - **Composition (v5):** The block is built in the lower half of the frame and the piston hangs above it at its bench, both inside the frame; the plinth runs off the bottom; the CYLINDER and PISTON labels stand on the side of their part at its row, over parts if that is where the row is; the subtitle crosses the liner. Close enough that each 0.2 cm ring reads as its own band on the gold.
 - **Lighting:** same key light; the cut face of the liner and rings is hatched at 45 degrees in world space after the cut beat
-- **Visual (v15):** The flown-out parts leave the plinth empty. The side plate and the liner come up together, then the four block rings ("a smooth round hole" looks into the finished bore); the piston builds over the bore, its five ring parts slide on, it seats on "seal it tight". Build, start to landing:
+- **Visual (v16):** The flywheel is the last part of shot 1 to go (00:08.08), as the side plate's first blocks stand. The side plate and the liner come up together, then the four block rings ("a smooth round hole" looks into the finished bore); the piston builds over the bore, its five ring parts slide on, it seats on "seal it tight". Build, start to landing:
   - 00:07.60-00:08.43 plateF
   - 00:07.85-00:09.85 liner ring1 ring2 ring3 ring4
   - 00:10.25-00:11.08 piston
-  - 00:10.96-00:12.00 ringOil railLo railUp ringMid ringTop
-  - 00:12.13-00:12.63 move piston
+  - 00:10.96-00:12.04 ringOil railLo railUp ringMid ringTop
+  - 00:12.17-00:12.75 move piston
 - **Transition:** the piston stays in the bore; the camera glides up to the head bench (00:12.67-00:13.87)
 - **Narration (VO):** "How does it work?" / "We start with a cylinder, a smooth round hole." / "Then a piston, with rings to seal it tight." (22 words · draft3: L2a 00:07.18-00:07.88, L2b 00:08.08-00:10.48, L2c 00:10.71-00:13.11)
 - **Delivery (VO):** L2a: curious, a real question; stress "work"; contour rising; pace normal | L2b: warm, showing; stress "cylinder"; contour level on the comma, falling on "hole"; pace normal | L2c: even, next step; stress "piston"; contour level on the comma, falling on "tight"; pace normal
-- **On-screen text:** `FIG. 2 · ONE CYLINDER` (fig); `CYLINDER` (tag); `PISTON / 3 RINGS` (tag, name over line); `How does it work? We start with / a cylinder, a smooth round hole.` (subtitle; in at 00:07.13, out at 00:10.66); `Then a piston, with rings / to seal it tight.` (subtitle; in at 00:10.66, out at 00:13.32) Label times (film s): CYLINDER 8.68-12.67; PISTON RINGS 10.96-12.13; PISTON 12.32-15.38.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
-  - `K-L` plateF 8.43, liner 8.68, ring1 8.97, ring2 9.27, ring3 9.56, ring4 9.85, piston 11.08, piston (into the bore) 12.63
-  - `RING` rings shut: ringOil 11.50, railLo 11.63, railUp 11.75, ringMid 11.88, ringTop 12.00
+- **On-screen text:** `FIG. 2 · ONE CYLINDER` (fig); `CYLINDER` (tag); `PISTON / 3 RINGS` (tag, name over line); `How does it work? We start with / a cylinder, a smooth round hole.` (subtitle; in at 00:07.13, out at 00:10.66); `Then a piston, with rings / to seal it tight.` (subtitle; in at 00:10.66, out at 00:13.32) Label times (film s): CYLINDER 7.95-12.79; PISTON RINGS 10.96-12.17; PISTON 10.35-13.64.
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+  - `K-L` plateF 8.43, liner 8.68, ring1 8.97, ring2 9.27, ring3 9.56, ring4 9.85, piston 11.08, piston (into the bore) 12.75
+  - `RING` rings shut: ringOil 11.54, railLo 11.67, railUp 11.79, ringMid 11.92, ringTop 12.04
 
 ### Shot 03 · What makes it push: head, plug, air, fuel, spark
 
@@ -291,28 +318,28 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** medium two-shot of the head bench and the bore, held through the spark
 - **Angle:** three-quarter, 12-14 degrees high
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** up to the head bench; the head moves over the bore inside the hold. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 00:12.67-00:13.87 glide 2 → 3 (smootherstep, 1.20 s)
-  - 00:13.87-00:18.98 hold 3 (head, plug, gasket, bolts): target (-2.4, 25.19, 7.05), d 134.4 → 130.6, az 32.3 → 35.5, el 13.3 → 12.6
+- **Movement (v16):** close on the head over its own cylinder (v15 built it in the far left corner); the head comes down inside the hold. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 00:12.79-00:13.99 glide 2 → 3 (smootherstep, 1.20 s)
+  - 00:13.99-00:18.98 hold 3 (head, plug, gasket, bolts): target (0, 33.5, 0) → (0, 29.5, 0), d 79 → 74, az 32.3 → 35.5, el 13.3 → 12.6
   - 00:18.98-00:20.58 glide 3 → 4 (smootherstep, 1.60 s)
 - **Composition (v5):** The head is framed with the plug at its bench near the top of the frame, then on its gasket; the bore, the piston crown and the falling balls fill the middle of the frame. Labels stand beside their parts, over the head where it fills the width. The spark is shown with the plug tip and the crown in the same frame.
 - **Lighting:** same key light; the balls are flat cel spheres with own-colour outlines; the flash is the one accent
-- **Visual (v15):** The head builds at its bench and goes over the bore on "goes on top", 9.7 cm above the deck; the plug builds in it and turns home. Fuel and air fall from under it into the open bore, the head comes down on them, its bolts run in, the spark fires on "spark" and the piston is shoved down from 00:18.7. Build, start to landing:
-  - 00:13.42-00:14.58 head
-  - 00:14.71-00:15.38 move head over
+- **Visual (v16):** The head builds 13 cm over the deck, on the cylinder's own axis, and comes down to 7 cm over it on "goes on top"; the plug builds in it and turns home. Fuel and air fall from under it into the open bore, the head comes down on them, its bolts run in, the spark fires on "spark" and the piston is shoved down from 00:18.7. Build, start to landing:
+  - 00:13.54-00:14.71 head
+  - 00:14.83-00:15.38 move head over
   - 00:15.17-00:16.13 plugBody plugIns plugStrap
   - 00:15.88-00:16.13 gasket
-  - 00:17.15-00:17.69 move head down
-  - 00:17.69-00:18.40 hbolt1 hbolt2
+  - 00:17.15-00:17.77 move head down
+  - 00:17.77-00:18.48 hbolt1 hbolt2
 - **Transition:** the piston bottoms out; the camera glides down to the bottom end where the rod will come up
 - **Narration (VO):** "What makes it push?" / "The head goes on top, with a spark plug." / "Fuel and air drop in, and one spark shoves it down." (24 words · draft3: L3a 00:13.37-00:14.18, L3b 00:14.38-00:16.64, L3c 00:16.80-00:19.69)
 - **Delivery (VO):** L3a: curious, a real question; stress "push"; contour rising; pace normal | L3b: clear, placing a part; stress "top"; contour level, falling on "plug"; pace normal | L3c: building, then a push; stress "one spark" and "shoves"; contour rising on "in", falling on "down"; pace normal
-- **On-screen text:** `FIG. 3 · AIR, FUEL, SPARK` (fig); `CYLINDER HEAD` (tag); `AIR` (tag); `FUEL` (tag); `SPARK PLUG` (tag); `What makes it push? The head / goes on top, with a spark plug.` (subtitle; in at 00:13.32, out at 00:16.75); labels `FUEL` and `AIR` stand left, lit together while their balls fall (00:17.10, 00:17.22), and are gone at 00:18.38, 0.1 s before the spark; then `SPARK PLUG` is the lit one; `Fuel and air drop in, and / one spark shoves it down.` (subtitle; in at 00:16.75, out at 00:19.90) Label times (film s): CYLINDER HEAD 13.52-14.96; SPARK PLUG 15.46-19.88; FUEL 16.85-18.98; AIR 17.22-18.98.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
-  - `K-L` head 14.58
+- **On-screen text:** `FIG. 3 · AIR, FUEL, SPARK` (fig); `CYLINDER HEAD` (tag); `AIR` (tag); `FUEL` (tag); `SPARK PLUG` (tag); `What makes it push? The head / goes on top, with a spark plug.` (subtitle; in at 00:13.32, out at 00:16.75); labels `FUEL` and `AIR` stand left, lit together while their balls fall (00:17.10, 00:17.22), and are gone at 00:18.38, 0.1 s before the spark; then `SPARK PLUG` is the lit one; `Fuel and air drop in, and / one spark shoves it down.` (subtitle; in at 00:16.75, out at 00:19.90) Label times (film s): CYLINDER HEAD 13.64-15.08; SPARK PLUG 15.46-19.88; FUEL 16.85-17.82; AIR 17.22-18.38.
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+  - `K-L` head 14.71
   - `K-S` plugBody 15.71, plugIns 16.00, gasket 16.13, plugStrap 16.13
-  - `K-XL` head (onto the gasket) 17.69
-  - `RAT` bolts seated: hbolt1 18.27, hbolt2 18.40
+  - `K-XL` head (onto the gasket) 17.77
+  - `RAT` bolts seated: hbolt1 18.36, hbolt2 18.48
   - `BANG`: cyl 1 18.48
 
 ### Shot 04 · Up and down is not a spin: rod, pin, crank, caps
@@ -322,36 +349,34 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** medium on the bottom end, held, with a slow push
 - **Angle:** three-quarter; 13 degrees high, dropping to 6-8 degrees (low) under the piston and in the crankcase
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** down to the piston and rod, then to the crank. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
+- **Movement (v16):** down to the bottom end; one hold for the rod and the crank, with a slow drift down (v15 glided between them). No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
   - 00:18.98-00:20.58 glide 3 → 4 (smootherstep, 1.60 s)
-  - 00:20.58-00:23.67 hold 4 (piston, rod, pin, clips): target (-0.09, 8.27, -0.07), d 96.4 → 90.3, az 38.1 → 41.3, el 12 → 12
-  - 00:23.67-00:24.87 glide 4 → 5 (smootherstep, 1.20 s)
-  - 00:24.87-00:28.54 hold 5 (crank, caps, rod cap): target (1.15, -1.11, 0.56), d 90.3 → 99.9, az 43.1 → 46.5, el 12 → 12
-  - 00:28.54-00:29.74 glide 5 → 6 (smootherstep, 1.20 s)
-- **Composition (v5):** The pump is shown with the piston and the rod end big enough to read the wrist pin and the circlips; nothing below turns. Then the camera glides down to the crank, which fills 72-76 % of the width with its caps and bolts; the CONNECTING ROD and CRANKSHAFT labels stack on the left over the rod and the web.
+  - 00:20.58-00:28.54 hold 4 (piston, rod, pin, crank, caps): target (0, 6.5, 0) → (1.1, 0.5, 0.5), d 86 → 92, az 38.1 → 46, el 12 → 12
+  - 00:28.54-00:29.74 glide 4 → 5 (smootherstep, 1.20 s)
+- **Composition (v16):** Piston, rod and big end stand in one frame from the pump to the last bolt; the crank fills up to 84 % of the width. The labels stand on the left, one bright at a time.
 - **Lighting:** transmission blue parts catch the key light on their upper-left faces; the low angle puts the saddles against the dark ground
-- **Visual (v15):** The piston goes up and down twice alone (00:19.75-00:21.6) and stops at the bottom. Rod, bush, shell; they slide up, the wrist pin locks them. The crank: journals and crank pin first ("crankshaft"), then the two webs with their counterweights ("offset arms"); it seats, shells, caps and cap bolts follow as one train. From about 00:28.0 the crank turns ("into a spin"). Build, start to landing:
+- **Visual (v16):** The piston goes up and down twice alone (00:19.75-00:21.6) and stops at the bottom. Rod, bush, shell; they slide up, the wrist pin locks them. The big end follows the sentence: crank pin, lower shell and rod cap ("grips", the cap closes 0.07 s after the word), the two journals in their saddles ("crankshaft"), the two webs with their counterweights ("offset arms"), then shells, main caps and all six bolts as one train. From about 00:28.0 the crank turns ("into a spin"). Build, start to landing:
   - 00:21.54-00:22.38 rod
   - 00:22.38-00:22.75 bush rshellU
   - 00:22.75-00:23.13 move rod
   - 00:22.88-00:23.67 pin clipN clipF
-  - 00:24.38-00:25.50 journalR crankPin journalF
-  - 00:24.62-00:24.87 shellUF
-  - 00:25.38-00:26.21 webR cwR webF cwF
-  - 00:26.33-00:26.67 move crank
-  - 00:26.42-00:27.63 shellUN shellLF shellLN rshellL capF capN rodCap
-  - 00:27.33-00:28.54 cbolt1 cbolt4 cbolt2 cbolt3 rbolt1 rbolt2
+  - 00:23.88-00:24.83 crankPin rshellL rodCap
+  - 00:24.58-00:25.42 journalR journalF
+  - 00:24.83-00:25.21 shellUF shellUN
+  - 00:25.83-00:26.67 webR cwR webF cwF
+  - 00:26.67-00:27.33 shellLF shellLN capF capN
+  - 00:27.33-00:28.54 rbolt1 rbolt2 cbolt1 cbolt4 cbolt2 cbolt3
 - **Transition:** the crank turns on into shot 5
 - **Narration (VO):** "But a piston only goes up and down." / "So a rod hangs from a pin inside it." / "The other end grips the crankshaft, and its offset arms turn every push into a spin." (33 words · draft3: L4a 00:19.95-00:21.70, L4b 00:21.90-00:24.12, L4c 00:24.35-00:28.75)
 - **Delivery (VO):** L4a: thoughtful, a small problem; stress "only"; contour level, falling on "down"; pace normal | L4b: brightening, the answer starts; stress "rod"; contour level, falling on "it"; pace normal | L4c: explaining, arriving; stress "grips" and "spin"; contour level on the comma, falling on "spin"; pace normal
-- **On-screen text:** `FIG. 4 · UP AND DOWN BECOMES SPIN` (fig); `CONNECTING ROD / WRIST PIN` (tag, name over line); `CRANKSHAFT / WEBS · COUNTERWEIGHTS` (tag, name over line); `But a piston only / goes up and down.` (subtitle; in at 00:19.90, out at 00:21.85); `So a rod hangs from / a pin inside it.` (subtitle; in at 00:21.85, out at 00:24.30); `The other end grips the / crankshaft, and its offset arms` (subtitle; in at 00:24.30, out at 00:26.96); `turn every push into a spin.` (subtitle; in at 00:26.96, out at 00:28.96) Label times (film s): CONNECTING ROD 21.64-24.27; CRANKSHAFT 24.38-29.04; MAIN BEARINGS 26.42-28.54; ROD CAP 27.83-28.99.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
-  - `K-S` bush 22.63, rshellU 22.75, shellUF 24.87, shellUN 26.67, shellLF 26.79, shellLN 26.92, rshellL 27.04
-  - `K-M` rod 23.13, crankPin 25.21, webR 25.92, cwR 25.92, webF 26.21, cwF 26.21, capF 27.33, capN 27.33, rodCap 27.63
-  - `SLIDE` pin 23.42, journalR 24.92, journalF 25.50
+- **On-screen text:** `FIG. 4 · UP AND DOWN BECOMES SPIN` (fig); `CONNECTING ROD / WRIST PIN` (tag, name over line); `CRANKSHAFT / WEBS · COUNTERWEIGHTS` (tag, name over line); `But a piston only / goes up and down.` (subtitle; in at 00:19.90, out at 00:21.85); `So a rod hangs from / a pin inside it.` (subtitle; in at 00:21.85, out at 00:24.30); `The other end grips the / crankshaft, and its offset arms` (subtitle; in at 00:24.30, out at 00:26.96); `turn every push into a spin.` (subtitle; in at 00:26.96, out at 00:28.96) Label times (film s): CONNECTING ROD 21.64-23.98; CRANKSHAFT 24.88-27.27; MAIN BEARINGS 26.67-29.04; ROD CAP 23.98-25.83.
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+  - `K-S` bush 22.63, rshellU 22.75, rshellL 24.54, shellUF 25.08, shellUN 25.21, shellLF 26.92, shellLN 27.04
+  - `K-M` rod 23.13, crankPin 24.42, rodCap 24.83, webR 26.38, cwR 26.38, webF 26.67, cwF 26.67, capF 27.33, capN 27.33
+  - `SLIDE` pin 23.42, journalR 25.13, journalF 25.42
   - `SNAP` clipN 23.54, clipF 23.67
   - `K-XL` crankshaft (seats in the saddles) 26.67
-  - `RAT` bolts seated: cbolt1 27.92, cbolt4 28.04, cbolt2 28.17, cbolt3 28.29, rbolt1 28.42, rbolt2 28.54
+  - `RAT` bolts seated: rbolt1 27.92, rbolt2 28.04, cbolt1 28.17, cbolt4 28.29, cbolt2 28.42, cbolt3 28.54
   - soft bang (top centre): 28.76
 
 ### Shot 05 · A bang only now and then: the flywheel and its ring gear
@@ -361,28 +386,28 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** medium on the crank and the flywheel bench from the flywheel side, held
 - **Angle:** three-quarter low side (13 degrees high), then from the front-left (azimuth 120) for the flywheel's outer face, orbiting back to the cut side
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** to the flywheel at its bench; it holds while the wheel slides on, turns and gets its teeth. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 00:28.54-00:29.74 glide 5 → 6 (smootherstep, 1.20 s)
-  - 00:29.74-00:35.06 hold 6 (flywheel): target (-15.33, 0.11, 0.35), d 99.9 → 99.9, az 48.9 → 52.3, el 12 → 12
-  - 00:35.06-00:37.06 glide 6 → 7 (smootherstep, 2.00 s)
-- **Composition (v5):** The rod cap and its bolts sit on the crank pin in the crank framing; the flywheel is then shown big, from its outer face, with its ring gear teeth countable; FLYWHEEL stands on the side of the disc.
+- **Movement (v16):** to the flywheel at its bench; it holds while the wheel slides on, turns and gets its teeth. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 00:28.54-00:29.74 glide 4 → 5 (smootherstep, 1.20 s)
+  - 00:29.74-00:35.06 hold 5 (flywheel): target (-13.2, 0.1, 0.3) → (-11.2, 0.1, 0.3), d 86 → 84, az 48.9 → 52.3, el 12 → 12
+  - 00:35.06-00:37.06 glide 5 → 6 (smootherstep, 2.00 s)
+- **Composition (v5):** The rod cap and its bolts are done in shot 4; the flywheel builds 8 cm from its flange (v15: 12.6 cm), so that bench and place share one frame: the wheel fills 54-74 % of the width and ends in the middle of the frame, behind the side plate.
 - **Lighting:** key light unchanged; from azimuth 120 the camera is close to the light's side, so the wheel's outer face is fully lit; the cel edge slides across its spokes as it turns
-- **Visual (v15):** The one bang of the turn is at 00:28.8; the crank runs out of push and stalls at about 00:30.1. The flywheel disc and rim build, slide on, six bolts in star order; the crank and wheel turn from about 00:32.4 to 00:35.3 (two turns). The 48 teeth run round the turning rim on "its teeth". Build, start to landing:
+- **Visual (v16):** The one bang of the turn is at 00:28.8; the crank runs out of push and stalls at about 00:30.1. The flywheel disc and rim build, slide on, six bolts in star order; the crank and wheel turn from about 00:32.4 to 00:35.3 (two turns). The 48 teeth run round the turning rim on "its teeth". Build, start to landing:
   - 00:29.62-00:30.99 fwDisc ringGear
-  - 00:31.12-00:31.78 move flywheel
-  - 00:31.62-00:32.83 fbolt1 fbolt4 fbolt2 fbolt5 fbolt3 fbolt6
+  - 00:31.12-00:31.66 move flywheel
+  - 00:31.49-00:32.70 fbolt1 fbolt4 fbolt2 fbolt5 fbolt3 fbolt6
   - 00:33.21-00:34.55 48 teeth ringGear
 - **Transition:** the wheel turns on as the camera goes up to the chamber (00:35.06-00:37.06)
 - **Narration (VO):** "But bangs come only now and then." / "A heavy flywheel keeps it turning between them, and its teeth are where the starter motor grabs." (24 words · draft3: L5a 00:29.01-00:30.81, L5b 00:31.02-00:36.05)
 - **Delivery (VO):** L5a: slightly worried, a problem; stress "only"; contour falling; pace normal | L5b: warm, steady; stress "flywheel" and "teeth"; contour level on the comma, falling on "grabs"; pace normal
-- **On-screen text:** `FIG. 5 · FLYWHEEL` (fig); `FLYWHEEL / HEAVY RIM` (tag, name over line); `But bangs come only / now and then.` (subtitle; in at 00:28.96, out at 00:30.97); `A heavy flywheel keeps it / turning between them,` (subtitle; in at 00:30.97, out at 00:33.12); `and its teeth are where the / starter motor grabs.` (subtitle; in at 00:33.12, out at 00:36.26) Label times (film s): FLYWHEEL 29.82-31.62; FLYWHEEL BOLTS 31.62-33.21; RING GEAR 33.21-35.77.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+- **On-screen text:** `FIG. 5 · FLYWHEEL` (fig); `FLYWHEEL / HEAVY RIM` (tag, name over line); `But bangs come only / now and then.` (subtitle; in at 00:28.96, out at 00:30.97); `A heavy flywheel keeps it / turning between them,` (subtitle; in at 00:30.97, out at 00:33.12); `and its teeth are where the / starter motor grabs.` (subtitle; in at 00:33.12, out at 00:36.26) Label times (film s): FLYWHEEL 29.82-31.49; FLYWHEEL BOLTS 31.62-33.21; RING GEAR 33.21-35.77.
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
   - `K-L` fwDisc 30.78
   - `K-M` ringGear 30.99
-  - `K-XL` flywheel (onto the flange) 31.78
-  - `RAT` bolts seated: fbolt1 32.20, fbolt4 32.33, fbolt2 32.45, fbolt5 32.58, fbolt3 32.70, fbolt6 32.83
-  - teeth: 48 of them, 00:33.38-00:34.55
-  - soft bang (top centre): 33.27, 34.65
+  - `K-XL` flywheel (onto the flange) 31.66
+  - `RAT` bolts seated: fbolt1 32.08, fbolt4 32.20, fbolt2 32.33, fbolt5 32.45, fbolt3 32.58, fbolt6 32.70
+  - teeth ringGear: 48 of them, 00:33.38-00:34.55
+  - soft bang (top centre): 33.17, 34.62
 
 ### Shot 06 · The turn: the gas is stuck
 
@@ -391,13 +416,13 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** medium close
 - **Angle:** eye level to slightly high (10 degrees)
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** up to the chamber; it leaves for the valves on "no way out". No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 00:35.06-00:37.06 glide 6 → 7 (smootherstep, 2.00 s)
-  - 00:37.06-00:38.09 hold 7 (chamber, stuck gas): target (-0.86, 19.84, 0.12), d 81.6 → 80.3, az 55.3 → 54.9, el 12 → 12
-  - 00:38.09-00:39.29 glide 7 → 8 (smootherstep, 1.20 s)
+- **Movement (v16):** up to the chamber; it leaves for the valves on "no way out". No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 00:35.06-00:37.06 glide 5 → 6 (smootherstep, 2.00 s)
+  - 00:37.06-00:38.09 hold 6 (chamber, stuck gas): target (-0.9, 19.8, 0.1), d 81.6 → 80.3, az 53.4 → 52, el 12 → 12
+  - 00:38.09-00:39.29 glide 6 → 7 (smootherstep, 1.20 s)
 - **Composition (v5):** The chamber fills the middle of the frame, tall (82 % of the height), with the trapped gas, the crown and the plug in it; the ? sits in the open space above-right; BURNT GAS / TRAPPED stands beside the crown, over the head if it must.
 - **Lighting:** the chamber is dimmer (grey-violet gas); no accent except the question mark
-- **Visual (v15):** No new part. The crank creeps up on the spent gas and stops on "stuck" (00:37.4, 60 degrees short of the top), is pushed back a little, tries again and stands. BURNT GAS TRAPPED and the question mark.
+- **Visual (v16):** No new part. The crank creeps up on the spent gas and stops on "stuck" (00:37.4, 60 degrees short of the top), is pushed back a little, tries again and stands. BURNT GAS TRAPPED and the question mark.
 - **Transition:** the question mark stays on screen while the camera cranes up to the head in the next shot
 - **Narration (VO):** "But now the burnt gas is stuck, with no way out." (11 words · draft3: L6 00:36.31-00:38.89)
 - **Delivery (VO):** L6: the turn: concerned, at or just under the baseline; stress "stuck"; contour falling on "stuck" and again on "out"; pace normal. No silence before it any more: the turn is carried by "But" and the stopped motion
@@ -411,13 +436,12 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** medium close on the head top with both valve trains, held
 - **Angle:** three-quarter, 12-14 degrees high
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** one hold on the head with both valve trains. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 00:38.09-00:39.29 glide 7 → 8 (smootherstep, 1.20 s)
-  - 00:39.29-00:44.46 hold 8 (guides and both valve trains): target (-0.92, 28, 0.92), d 61.5 → 61.5, az 50.6 → 44, el 12.3 → 13.6
-  - 00:44.46-00:45.66 glide 8 → 9 (smootherstep, 1.20 s)
+- **Movement (v16):** one hold on the head with both valve trains. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 00:38.09-00:39.29 glide 6 → 7 (smootherstep, 1.20 s)
+  - 00:39.29-00:44.88 hold 7 (guides and both valve trains): target (-0.9, 28, 0.9), d 61.5 → 61.5, az 50.6 → 44, el 12.3 → 13.6
 - **Composition (v5):** Each valve is built in one steady close frame (the head top fills the width), so the guide, the spring, the retainer and the keepers are separate shapes. The intake and exhaust labels and the spring label stand by their parts and may cover the head; the runners enter from the left and the right and are cut by the frame.
 - **Lighting:** intake parts cyan-blue, exhaust parts red-orange; the spring coils catch a thin light edge; the cut faces of the head and the two half-pipe runners are hatched
-- **Visual (v15):** Ports and guides. The intake valve slides in on "in", the exhaust valve on "out"; both hang open by 1.1 cm because nothing holds them yet, and the spent gas leaves by the exhaust one. Both springs and retainers land on "springs", are pressed down, the keepers go in, and at 00:44.13-00:44.46 the springs are let go and snap both valves shut. Buckets. The runners go on outside in the meantime. Build, start to landing:
+- **Visual (v16):** Ports and guides. The intake valve slides in on "in", the exhaust valve on "out"; both hang open by 1.1 cm because nothing holds them yet, and the spent gas leaves by the exhaust one. Both springs and retainers land on "springs", are pressed down, the keepers go in, and at 00:44.13-00:44.46 the springs are let go and snap both valves shut. Buckets. The runners go on outside in the meantime. Build, start to landing:
   - 00:39.08-00:39.87 portI guideI guideE
   - 00:39.92-00:40.46 valveI
   - 00:40.46-00:41.08 move valveI
@@ -436,14 +460,14 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Transition:** the camera glides up toward the camshaft position
 - **Narration (VO):** "Two valves fix that, one lets air in, one lets gas out." / "Springs snap them shut again." (17 words · draft3: L7a 00:38.99-00:42.78, L7b 00:42.98-00:44.61)
 - **Delivery (VO):** L7a: relieved, bright; stress "fix" and "out"; contour level on the commas, falling on "out"; pace normal | L7b: quick, satisfied; stress "snap"; contour falling on "again"; pace normal
-- **On-screen text:** `FIG. 7 · VALVES` (fig); `INTAKE VALVE · AIR IN` (tag); `EXHAUST VALVE · GAS OUT` (tag); `VALVE SPRING / 2 KEEPERS` (tag, name over line); `Two valves fix that, one lets / air in, one lets gas out.` (subtitle; in at 00:38.94, out at 00:42.93); `Springs snap them shut again. / But who opens them on time?` (subtitle; in at 00:42.93, out at 00:46.41) Label times (film s): INTAKE VALVE 40.46-43.28; EXHAUST VALVE 41.67-47.62; VALVE SPRING 42.71-47.06.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+- **On-screen text:** `FIG. 7 · VALVES` (fig); `INTAKE VALVE · AIR IN` (tag); `EXHAUST VALVE · GAS OUT` (tag); `VALVE SPRING / 2 KEEPERS` (tag, name over line); `Two valves fix that, one lets / air in, one lets gas out.` (subtitle; in at 00:38.94, out at 00:42.93); `Springs snap them shut again. / But who opens them on time?` (subtitle; in at 00:42.93, out at 00:46.41) Label times (film s): INTAKE VALVE 40.46-43.28; EXHAUST VALVE 41.67-45.58; VALVE SPRING 42.71-45.58.
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
   - `K-S` portI 39.62, guideI 39.75, guideE 39.87, valveI 41.08, valveE 42.29
   - `K-M` runnerI 41.63, runnerE 42.83
   - `SPR` springI 42.83, springE 42.96, retI 43.08, retE 43.21
+  - `SNAP` keepers: keepI1 44.00, keepI2 44.13, keepE1 44.00, keepE2 44.13
   - `RAT` bolts seated: rnbI1 42.21, rnbE1 43.42
-  - `SNAP` keepers home: keepI1 44.00, keepI2 44.13, keepE1 44.00, keepE2 44.13
-  - springs let go and valves shut: exhaust 44.46, intake 44.46
+  - springs pressed 43.21, valves shut 44.46
 
 ### Shot 08 · Who opens them: towers, cam tube, lobes, caps
 
@@ -452,28 +476,29 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** medium close on the head top and the cam bench, held, pulling back slowly
 - **Angle:** three-quarter, 8-14 degrees high
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** up to the cam bench; it pulls back to the front end while the lobes work. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 00:44.46-00:45.66 glide 8 → 9 (smootherstep, 1.20 s)
-  - 00:45.66-00:50.22 hold 9 (towers, cam tube, lobes, caps, bolts): target (2.83, 38.79, -0.18), d 65 → 73.8, az 41.8 → 38.4, el 13.9 → 12.8
-  - 00:50.22-00:52.32 glide 9 → 10 (smootherstep, 2.10 s)
+- **Movement (v16):** up to the cam bench; it pulls back to the front end while the lobes work. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 00:39.29-00:44.88 hold 7 (guides and both valve trains): target (-0.9, 28, 0.9), d 61.5 → 61.5, az 50.6 → 44, el 12.3 → 13.6
+  - 00:44.88-00:45.98 glide 7 → 8 (smootherstep, 1.10 s)
+  - 00:45.98-00:50.22 hold 8 (towers, cam tube, lobes, caps, bolts): target (2.8, 38.8, -0.2), d 65 → 79, az 41.8 → 38.4, el 13.9 → 12.8
+  - 00:50.22-00:52.32 glide 8 → 9 (smootherstep, 2.10 s)
 - **Composition (v5):** The empty space above the buckets is held for the question, then the cam tube, lobes, towers and caps are shown big so the egg shape of the lobes reads; the labels stand beside them.
 - **Lighting:** intake lobe cyan-blue, exhaust lobe red-orange on the teal tube; the lobe nose catches the key light as it swings down
-- **Visual (v15):** The tower, the cam tube on "camshaft", the two lobes, into the tower, its cap and bolts. From 00:49.1 the exhaust lobe, from 00:49.6 the intake lobe pushes its valve open ("each one pushes its valve"); the cam runs out by 00:51.8. Build, start to landing:
-  - 00:45.16-00:45.99 towerF
-  - 00:45.74-00:46.58 camTube
-  - 00:46.42-00:47.25 lobeI lobeE
-  - 00:47.38-00:48.13 move cam
-  - 00:47.88-00:48.42 camCapF
-  - 00:48.42-00:49.13 kbolt1 kbolt2
+- **Visual (v16):** The tower, the cam tube on "camshaft", the two lobes, into the tower, its cap and bolts. From 00:49.1 the exhaust lobe, from 00:49.6 the intake lobe pushes its valve open ("each one pushes its valve"); the cam runs out by 00:51.8. Build, start to landing:
+  - 00:45.46-00:46.29 towerF
+  - 00:46.04-00:46.88 camTube
+  - 00:46.63-00:47.46 lobeI lobeE
+  - 00:47.58-00:48.33 move cam
+  - 00:48.08-00:48.63 camCapF
+  - 00:48.63-00:49.33 kbolt1 kbolt2
 - **Transition:** the camera glides down and round to the front end, where the shaft end shows a bare nose
 - **Narration (VO):** "But who opens them on time?" / "A camshaft, with lobes like eggs." / "Each one pushes its valve as it turns." (20 words · draft3: L8a 00:44.77-00:46.26, L8b 00:46.46-00:48.76, L8c 00:48.98-00:50.92)
 - **Delivery (VO):** L8a: curious, a real question; stress "who"; contour rising; pace normal | L8b: playful, a small smile; stress "eggs"; contour falling; pace normal | L8c: clear, explaining; stress "pushes"; contour falling on "turns"; pace normal
-- **On-screen text:** `FIG. 8 · CAMSHAFT` (fig); `CAMSHAFT / IN ITS TOWER` (tag, name over line); `EGG-SHAPED LOBES` (tag); `A camshaft, with lobes like eggs.` (subtitle; in at 00:46.41, out at 00:48.93); `Each one pushes its valve / as it turns.` (subtitle; in at 00:48.93, out at 00:51.13) Label times (film s): CAMSHAFT 45.84-50.82; CAM CAP 47.88-48.88; EGG-SHAPED LOBES 48.88-52.12.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
-  - `K-M` bucketI 44.75, bucketE 44.75, towerF 45.99, camCapF 48.42
-  - `K-L` camTube 46.58, camshaft (into the towers) 48.13
-  - `SLIDE` lobeI 46.96, lobeE 47.25
-  - `RAT` bolts seated: kbolt1 49.00, kbolt2 49.13
+- **On-screen text:** `FIG. 8 · CAMSHAFT` (fig); `CAMSHAFT / IN ITS TOWER` (tag, name over line); `EGG-SHAPED LOBES` (tag); `A camshaft, with lobes like eggs.` (subtitle; in at 00:46.41, out at 00:48.93); `Each one pushes its valve / as it turns.` (subtitle; in at 00:48.93, out at 00:51.13) Label times (film s): CAM TOWER 45.46-46.14; CAMSHAFT 46.14-50.82; CAM CAP 48.08-49.08; EGG-SHAPED LOBES 49.08-52.12.
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+  - `K-M` bucketI 44.75, bucketE 44.75, towerF 46.29, camCapF 48.63
+  - `K-L` camTube 46.88, camshaft (into the towers) 48.33
+  - `SLIDE` lobeI 47.17, lobeE 47.46
+  - `RAT` bolts seated: kbolt1 49.21, kbolt2 49.33
 
 ### Shot 09 · What turns the camshaft: sprockets, guide, 80 links, tensioner
 
@@ -482,13 +507,13 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** medium on the front end, nearly face-on, held: both noses, then the whole loop as it wraps
 - **Angle:** three-quarter from the front end of the engine (the end away from the flywheel), azimuth 58-64, 8-12 degrees high
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** one hold on both sprockets and the chain. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 00:50.22-00:52.32 glide 9 → 10 (smootherstep, 2.10 s)
-  - 00:52.32-00:57.23 hold 10 (sprockets, chain, tensioner): target (9.11, 19.66, -1.76), d 120.9 → 135.3, az 35.6 → 29, el 11.9 → 11
-  - 00:57.23-00:59.48 glide 10 → 11 (smootherstep, 2.25 s)
+- **Movement (v16):** one hold on both sprockets and the chain. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 00:50.22-00:52.32 glide 8 → 9 (smootherstep, 2.10 s)
+  - 00:52.32-00:57.23 hold 9 (sprockets, chain, tensioner): target (9.1, 20.3, -1.8), d 127 → 137, az 35.6 → 29, el 11.9 → 11
+  - 00:57.23-00:59.48 glide 9 → 10 (smootherstep, 2.25 s)
 - **Composition (v5):** The two sprockets and the chain fill the height of the frame: the crank sprocket (16 teeth) at the bottom, the cam sprocket (32 teeth) at the top, the loop between; labels stand beside their sprockets, the 2 : 1 display on the right.
 - **Lighting:** transmission blue, the chain is lit along its upper-left edge; the steel guide and tensioner sit darker behind it
-- **Visual (v15):** The cam sprocket first (the larger one, 32 teeth), then the crank sprocket (16 teeth) on "crank's"; guide rail; 80 links, link by link; the tensioner swings in as the chain closes. Crank and cam turn from 00:56.6 ("half as fast"): 2 : 1 and HALF SPEED. Build, start to landing:
+- **Visual (v16):** The cam sprocket first (the larger one, 32 teeth), then the crank sprocket (16 teeth) on "crank's"; guide rail; 80 links, link by link; the tensioner swings in as the chain closes. Crank and cam turn from 00:56.6 ("half as fast"): 2 : 1 and HALF SPEED. Build, start to landing:
   - 00:51.88-00:52.71 sprCam
   - 00:52.71-00:53.65 32 teeth sprCam
   - 00:53.46-00:54.00 sprCrank
@@ -503,13 +528,14 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Narration (VO):** "What turns the camshaft?" / "A sprocket twice the size of the crank's, and an eighty-link chain, so it turns half as fast." (23 words · draft3: L9a 00:51.18-00:52.26, L9b 00:52.36-00:57.82)
 - **Delivery (VO):** L9a: curious, a real question; stress "turns"; contour rising; pace normal | L9b: clear, adding up; stress "twice" and "half"; contour level on the commas, falling on "fast"; pace normal
 - **On-screen text:** `FIG. 9 · TIMING CHAIN` (fig); `TIMING CHAIN / 80 LINKS` (tag, name over line); `CRANK SPROCKET 16 TEETH` (tag); `CAM SPROCKET 32 TEETH` (tag); `HALF SPEED` (tag); `2 : 1` (display); `What turns the camshaft? / A sprocket twice the size` (subtitle; in at 00:51.13, out at 00:53.73); `of the crank's, and an 80-link / chain, so it turns half as fast.` (subtitle; in at 00:53.73, out at 00:58.03) Label times (film s): CAM SPROCKET 52.17-57.93; CRANK SPROCKET 53.46-57.93; TIMING CHAIN 54.38-57.93; HALF SPEED 56.64-58.83; 2 : 1 56.64-58.83.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
   - `K-L` sprCam 52.71
   - `K-M` sprCrank 54.00, guideRail 54.29, tensioner 56.06
   - `CHN` chain (closes) 56.52
   - `RAT` bolts seated: sprBolt 54.15, tensBolt 56.93
-  - teeth: 48 of them, 00:52.88-00:54.54
-  - `CHN` links: 80 of them, 00:54.54-00:56.52
+  - teeth sprCam: 32 of them, 00:52.88-00:53.65
+  - teeth sprCrank: 16 of them, 00:54.17-00:54.54
+  - `CHN` 80 links, 00:54.38-00:56.52
 
 ### Shot 10 · It runs: Otto, 1876
 
@@ -518,17 +544,17 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** medium wide on the whole single cylinder
 - **Angle:** three-quarter, 12 degrees high
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** back to the whole single cylinder while it runs. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 00:57.23-00:59.48 glide 10 → 11 (smootherstep, 2.25 s)
-  - 00:59.48-01:08.71 hold 11 (whole cylinder: runs, four strokes): target (-0.22, 16.58, 0.51), d 139.8 → 179.9, az 23.5 → 33.4, el 10.6 → 13.2
+- **Movement (v16):** back to the whole single cylinder while it runs. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 00:57.23-00:59.48 glide 9 → 10 (smootherstep, 2.25 s)
+  - 00:59.48-01:08.71 hold 10 (whole cylinder: runs, four strokes): target (-0.2, 16.6, 0.5), d 139.8 → 179.9, az 23.5 → 33.4, el 10.6 → 13.2
 - **Composition (v5):** The whole single cylinder fills 92 % of the frame height and 67-88 % of its width, the part framed whole so the viewer sees every piece working; the NIKOLAUS OTTO tag and the stroke boxes sit over the engine where they fall.
 - **Lighting:** key light; no accent except the faint burn in the power stroke
-- **Visual (v15):** No new part. The first bang is on "runs" (00:58.4), the next at 01:01.2; NIKOLAUS OTTO · 1876 pops on "Nikolaus".
+- **Visual (v16):** No new part. The first bang is on "runs" (00:58.4), the next at 01:01.2; NIKOLAUS OTTO · 1876 pops on "Nikolaus".
 - **Transition:** the cylinder keeps running as the camera settles for the four strokes
 - **Narration (VO):** "Now it runs." / "Credit goes to Nikolaus Otto, in eighteen seventy-six." (12 words · draft3: L10a 00:58.08-00:58.87, L10b 00:59.12-01:02.40)
 - **Delivery (VO):** L10a: satisfied, brief; stress "runs"; contour falling; pace normal | L10b: respectful, matter-of-fact; stress "Otto"; contour level on the comma, falling on "seventy-six"; pace normal
 - **On-screen text:** `FIG. 10 · FOUR-STROKE CYCLE` (fig); `NIKOLAUS OTTO · 1876` (tag); `Now it runs. Credit goes to / Nikolaus Otto, in 1876.` (subtitle; in at 00:58.03, out at 01:02.61) Label times (film s): NIKOLAUS OTTO 59.74-62.58.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
   - `BANG`: cyl 1 58.37, cyl 1 61.18
 
 ### Shot 11 · The four strokes, one action each
@@ -538,19 +564,18 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** medium on the single cylinder, held, pulling back slowly; the stroke boxes name the part that acts
 - **Angle:** three-quarter, 12 degrees high
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** the same hold drifts back; the long glide to the row starts in the last stroke. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 00:59.48-01:08.71 hold 11 (whole cylinder: runs, four strokes): target (-0.22, 16.58, 0.51), d 139.8 → 179.9, az 23.5 → 33.4, el 10.6 → 13.2
-  - 01:08.71-01:12.96 glide 11 → 12 (smootherstep, 4.25 s)
+- **Movement (v16):** the same hold drifts back; the long glide to the row starts in the last stroke. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 00:59.48-01:08.71 hold 10 (whole cylinder: runs, four strokes): target (-0.2, 16.6, 0.5), d 139.8 → 179.9, az 23.5 → 33.4, el 10.6 → 13.2
+  - 01:08.71-01:11.96 glide 10 → 11 (smootherstep, 3.25 s)
 - **Composition (v5):** The same whole cylinder; the four stroke boxes stack in the left column over the flywheel side of the picture; the slow pull-back makes room for the three cylinders that answer the bumpy ride.
 - **Lighting:** key light; the only accent is the spark and the burn in the power stroke
-- **Visual (v15):** No new part. One cycle, one stroke per spoken action: intake 01:02.7, compression 01:04.4, power 01:06.0, exhaust 01:07.7 (slow 1/170: 0.04 s shown in 6.9 s). On "two turns of the crank, one bang" the crank goes round once more to the next bang at 01:11.0.
+- **Visual (v16):** No new part. One cycle, one stroke per spoken action: intake 01:02.7, compression 01:04.4, power 01:06.0, exhaust 01:07.7 (slow 1/170: 0.04 s shown in 6.9 s). On "two turns of the crank, one bang" the crank goes round once more to the next bang at 01:11.0.
 - **Transition:** the engine never pauses; the camera glides back for the row
 - **Narration (VO):** "Down, it draws air in." / "Up, it squeezes." / "Bang, it's shoved down." / "Up, it pushes gas out." / "Two turns of the crank, one bang." (24 words · draft3: L11a1 01:02.66-01:04.23, L11a2 01:04.46-01:05.81, L11b1 01:06.07-01:07.52, L11b2 01:07.75-01:09.59, L11c 01:09.69-01:11.60)
 - **Delivery (VO):** L11a1: crisp, counting; stress "Down" and "Up"; contour a small drop on each stroke; pace normal | L11a2: crisp, counting; stress "Down" and "Up"; contour a small drop on each stroke; pace normal | L11b1: crisp, then a hit; stress "Bang" and "Up"; contour a small drop on each stroke; pace normal | L11b2: crisp, then a hit; stress "Bang" and "Up"; contour a small drop on each stroke; pace normal | L11c: certain, a little amazed; stress "one"; contour level then falling on "bang"; pace normal
 - **On-screen text:** `FIG. 11 · ONE CYCLE · SLOW 1/170` (fig); `1 INTAKE` (tag); `2 COMPRESSION` (tag); `3 POWER` (tag); `4 EXHAUST` (tag); `2 TURNS = 1 BANG` (tag); `Down, it draws air in. / Up, it squeezes.` (subtitle; in at 01:02.61, out at 01:06.02); `Bang, it's shoved down. / Up, it pushes gas out.` (subtitle; in at 01:06.02, out at 01:09.64); `Two turns of the crank, / one bang.` (subtitle; in at 01:09.64, out at 01:11.81) Label times (film s): 1 INTAKE 62.66-71.79; 2 COMPRESSION 64.46-71.79; 3 POWER 66.07-71.79; 4 EXHAUST 67.75-71.79; 2 TURNS 69.99-71.79.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
   - `BANG`: cyl 1 65.93, cyl 1 71.01
-  - `SUB`: 66.07
 
 ### Shot 12 · A bumpy ride: three more cylinders arrive as kits
 
@@ -559,19 +584,19 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** wide on the shaking single cylinder with room for the row, pulling back slowly as it grows
 - **Angle:** high three-quarter along the row, 12 then 18-20 degrees high, azimuth 48 to 64
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** the glide arrives as the first kit lands. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 01:08.71-01:12.96 glide 11 → 12 (smootherstep, 4.25 s)
-  - 01:12.96-01:20.51 hold 12 (inline four, kits): target (20.74, 13.55, 0.07), d 289.5 → 317.1, az 38.4 → 49.8, el 14.2 → 18.8
+- **Movement (v16):** the glide arrives before the first kit starts. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 01:08.71-01:11.96 glide 10 → 11 (smootherstep, 3.25 s)
+  - 01:11.96-01:20.51 hold 11 (inline four, kits): target (20.7, 14, 0.1) → (20.7, 24, 0.1), d 289.5 → 317.1, az 38.4 → 49.8, el 14.2 → 18.8
 - **Composition (v5):** The row of four runs across the frame (79-83 % of its width); the new cylinders arrive on the right of cylinder 1 and are all inside the frame when they land; the numbers 1-4 hang over the heads.
 - **Lighting:** key light; each cylinder in its own stroke, so the colour changes from cylinder to cylinder
-- **Visual (v15):** The lone cylinder hops twice on "bumpy". The chain slides out to the new front end and three kits land one after another round "four". The crank is at shot 1's speed from 01:13.9; the cylinder numbers light on their own bangs.
+- **Visual (v16):** The lone cylinder hops twice on "bumpy". The chain slides out by one cylinder before each kit. The three kits go up one after another, 0.9 s apart, each as one wave from the crank to the camshaft (v15: 0.5 s apart, all at once). The crank is at shot 1's speed from 01:13.9; the cylinder numbers light on their own bangs.
 - **Transition:** the camera settles back into the wide view of the finished engine
 - **Narration (VO):** "That's a bumpy ride, so four cylinders take turns." (9 words · draft3: L12 01:11.86-01:14.94)
 - **Delivery (VO):** L12: wry, then bright; stress "bumpy" and "turns"; contour falling on "ride", rising slightly on "cylinders", falling on "turns"; pace normal
 - **On-screen text:** `FIG. 12 · INLINE FOUR · FIRING 1-3-4-2` (fig); `1` (tag); `3` (tag); `4` (tag); `2` (tag); `That's a bumpy ride, so four / cylinders take turns.` (subtitle; in at 01:11.81, out at 01:15.06) Label times (film s): 1 2 3 4 73.86-75.78.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
-  - kits: 213 landings, 01:12.86-01:14.36
-  - `BANG`: cyl 1 73.83, cyl 3 74.36, cyl 4 74.86
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+  - kits: 213 landings, 01:12.40-01:14.91
+  - `BANG`: cyl 2 73.13, cyl 1 73.83, cyl 3 74.36, cyl 4 74.86
 
 ### Shot 13 · The number: 25 times 4
 
@@ -580,17 +605,17 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** wide on the row, held; the focus mode, not the camera, picks the cylinder counted
 - **Angle:** high three-quarter (26 degrees), lowering to 16 degrees for the truck
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** the hold on the row; no truck. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 01:12.96-01:20.51 hold 12 (inline four, kits): target (20.74, 13.55, 0.07), d 289.5 → 317.1, az 38.4 → 49.8, el 14.2 → 18.8
-  - 01:20.51-01:24.80 glide 12 → 13 (smootherstep, 4.29 s)
-- **Composition (v15):** the whole engine, framed as in shot 12; the numbers stack top left and right over it, as in v14.
+- **Movement (v16):** the hold on the row; no truck. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 01:11.96-01:20.51 hold 11 (inline four, kits): target (20.7, 14, 0.1) → (20.7, 24, 0.1), d 289.5 → 317.1, az 38.4 → 49.8, el 14.2 → 18.8
+  - 01:20.51-01:24.80 glide 11 → 12 (smootherstep, 4.29 s)
+- **Composition (v16):** the target drifts up through the hold, so the engine sinks under the numbers: three rows of 48 px at y 336-496, none of them over the engine.
 - **Lighting:** key light; the four cylinders fire round-robin; during the truck the cylinder under the camera keeps its colours and the others fall to the neutral (focus mode, STYLE.md §3)
-- **Visual (v15):** No new part. 3000 RPM on "RPM"; 25 / SECOND PER CYLINDER on "twenty-five", with one cylinder after another in colour, each on its own bang; x 4 on "four" with all four back in colour; = 100 / SECOND on "hundred".
+- **Visual (v16):** No new part. 3000 RPM on "RPM"; 25 / SECOND PER CYLINDER on "twenty-five", with one cylinder after another in colour, each on its own bang; x 4 on "four" with all four back in colour; = 100 / SECOND on "hundred".
 - **Transition:** the engine runs on at the same speed; the camera starts its way back to frame 0
 - **Narration (VO):** "At three thousand RPM, each cylinder fires twenty-five times a second." / "Times four, a hundred." (16 words · draft3: L13a 01:15.11-01:19.11, L13b 01:19.37-01:20.72)
 - **Delivery (VO):** L13a: building, steady; stress "twenty-five"; contour level on the comma, falling on "second"; pace normal | L13b: landing, certain; stress "hundred"; contour rising on "four", falling on "hundred"; pace normal, "hundred" slower
 - **On-screen text:** `FIG. 13 · 50 TURNS / SECOND` (fig); `3000 RPM` (display); `25 / SECOND PER CYLINDER` (display); `x 4` (display); `= 100 / SECOND` (display); `At 3,000 RPM, each cylinder / fires 25 times a second.` (subtitle; in at 01:15.06, out at 01:19.32); `Times four, a hundred.` (subtitle; in at 01:19.32, out at 01:20.77) Label times (film s): 3000 RPM 75.83-80.75; 25 / SECOND 77.59-80.75; PER CYLINDER 77.59-80.75; x 4 79.61-80.75; = 100 / SECOND 80.21-81.94.
-- **Sound/SFX (v15, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
+- **Sound/SFX (v16, built from `audio/events_v3.json` by `audio/gen_sfx_v9.py`):** the families and their character are those of Production Setup; every sound sits on its picture event, film seconds:
   - `BANG`: 11 of them, 01:15.36-01:20.36
   - `SUB`: 80.21
 
@@ -601,28 +626,28 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 - **Shot type:** wide, becoming exactly the framing of frame 0
 - **Angle:** three-quarter, ending at azimuth 44, elevation 24 degrees (frame 0)
 - **Lens:** long, 22 degrees vertical field of view
-- **Movement (v15):** one slow glide onto hold 1 as it would run before frame 0; from its end on the camera is on the opening shot's own drift. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22):
-  - 01:20.51-01:24.80 glide 12 → 13 (smootherstep, 4.29 s)
-  - 01:24.80-01:26.00 hold 1 again, one film length later: at 01:26.00 it is frame 0 (d 269, az 44, el 24), at the same drift
+- **Movement (v16):** one slow glide onto hold 1 as it would run before frame 0; from its end on the camera is on the opening shot's own drift. No whips, kicks, cuts or impacts. Camera (`shots.js` HOLDS / GLIDES10, fov 22; the sway of the v16 section lies on top):
+  - 01:20.51-01:24.80 glide 11 → 12 (smootherstep, 4.29 s)
 - **Composition:** the same whole engine as frame 0, so the viewer is already in the opening picture before the line starts over; no text stands over it but the FIG. 1 line and the subtitle.
 - **Lighting:** key light; the combustion is the only accent, as in shot 1
-- **Visual (v15):** The housing stays in section: no closing reveal, no title card, no sign-off. The engine runs on as in shot 1 with gas and sparks; = 100 / SECOND goes at 01:21.94 and from there only the FIG. 1 line and the subtitle are up. The drawing at t = 86.00 is the drawing of frame 0, pixel for pixel.
+- **Visual (v16):** The engine runs on as in shot 1 with gas and sparks; = 100 / SECOND goes at 01:21.94 and from there only the FIG. 1 line and the subtitle are up. From 01:24.10 to 01:25.40 the same small blocks close the engine again; it is whole and at rest before the last frame. No title card, no sign-off. The drawing at t = 86.00 is the drawing of frame 0, pixel for pixel.
 - **Transition:** none: the last frame is followed by frame 0 like any other frame
 - **Narration (VO):** "Those tiny explosions are what move your car." / "So next time you hit the highway, just remember that" (18 words · draft3: L14a 01:20.82-01:23.67, L14b 01:23.77-01:26.00)
 - **Delivery (VO):** L14a: warm, settled; stress "move"; contour level then falling on "car"; pace normal | L14b: bright, leaning towards the listener; stress "highway" and "remember"; contour rising and held open on "that", never a final fall; pace normal. First half of the loop take: it runs into "at three thousand RPM" on frame 0
 - **On-screen text:** `FIG. 1 · 3000 RPM · SLOW MOTION 1/50` (fig; the same line as shot 1, up for the whole shot, so it is already there at frame 0); `Those tiny explosions are / what move your car.` (subtitle; in at 01:20.77, out at 01:23.72); `So next time you hit the / highway, just remember that` (subtitle; in at 01:23.72, out at 01:26.00, where the first one takes over)
-- **Sound/SFX:** engine foley at shot 1's level and speed, running across the seam; no closing swishes. Music keeps its ostinato to the last sample and goes straight into bar 1: no final phrase, chord, ring-down or fade; reverb and note tails that pass the end are wrapped round onto the start
+- **Sound/SFX:** engine foley at shot 1's level and speed, running across the seam; the closing blocks tick in cast iron and aluminium and end on a soft seat. Music keeps its ostinato to the last sample and goes straight into bar 1: no final phrase, chord, ring-down or fade; reverb and note tails that pass the end are wrapped round onto the start
   - `BANG`: 11 of them, 01:20.86-01:25.86
+  - cover close: cast-iron and aluminium ticks with the blocks, 01:24.10-01:25.40, then a soft seat
 
 ## Summary
 
 | Timing | Duration | VO | Visual | Shot / Angle / Move | Zoom & Light | On-screen text |
 |---|---|---|---|---|---|---|
-| 00:00.00-00:07.08 | 7.08 s | "At three thousand RPM, a car engine sets off a hundred bangs a second. That's what moves your car, so let's take one apart." | Frame 0 is cylinder 3 firing; the finished four runs in slow motion; it comes apart into 395 parts that fly out. | close-up to wide / az 44-36, el 24 / hold, slow drift right 8 degrees, push 3 %; glide in and out (no whips, no cuts) | long lens, d 538.2 to 522 / key light upper left | CAR ENGINE MOVES YOUR CAR, 100, BANGS PER SECOND, 395 PARTS |
+| 00:00.00-00:07.08 | 7.08 s | "At three thousand RPM, a car engine sets off a hundred bangs a second. That's what moves your car, so let's take one apart." | Frame 0 is the whole closed engine; small blocks cut it open, the finished four runs in slow motion; it comes apart into 395 parts that fly out. | close-up to wide / az 44-36, el 24 / hold, slow drift right 8 degrees, push 3 %; glide in and out (no whips, no cuts) | long lens, d 538.2 to 522 / key light upper left | CAR ENGINE MOVES YOUR CAR, 100, BANGS PER SECOND, 395 PARTS |
 | 00:07.08-00:13.29 | 6.21 s | "How does it work? We start with a cylinder, a smooth round hole. Then a piston, with rings to seal it tight." | Side plates, liner, four block rings, cut beat; piston at its bench gets oil ring, second ring, top ring, drops into the bore. | medium to close-up / az 24-30, el 14 / hold, slow drift left 6 degrees, push 20 %; glide in and out (no whips, no cuts) | long lens, d 319 to 255.2 / key light upper left | CYLINDER, PISTON / 3 RINGS |
 | 00:13.29-00:19.88 | 6.58 s | "What makes it push? The head goes on top, with a spark plug. Fuel and air drop in, and one spark shoves it down." | Head casting and plug built at the bench; balls fall in; gasket, head, four bolts; spark pushes the piston down. | two-shot, close-up / az 28-34, el 14 / hold, slow drift left 6 degrees, push 3 %; glide in and out (no whips, no cuts) | long lens, d 309.1 to 299.8 / key light upper left | CYLINDER HEAD, AIR, FUEL, SPARK PLUG |
 | 00:19.88-00:28.92 | 9.04 s | "But a piston only goes up and down. So a rod hangs from a pin inside it. The other end grips the crankshaft, and its offset arms turn every push into a spin." | Piston pumps alone; rod with bush, wrist pin, two circlips; shells, built-up crank, main caps and bolts; the crank turns. | medium to close-ups / az 34-41, el 10 / hold, slow drift left 7 degrees, push 20 %; glide in and out (no whips, no cuts) | long lens, d 239 to 191.2 / key light upper left | CONNECTING ROD / WRIST PIN, CRANKSHAFT / WEBS · COUNTERWEIGHTS |
-| 00:28.92-00:36.25 | 7.33 s | "But bangs come only now and then. A heavy flywheel keeps it turning between them, and its teeth are where the starter motor grabs." | Rod cap and bolts; the crank stalls; disc and ring gear at the bench; the flywheel slides on, six bolts; it carries the crank over. | medium, close-up, orbit / az 104-112, el 12 / hold, slow drift left 8 degrees, push 3 %; glide in and out (no whips, no cuts) | long lens, d 190.3 to 184.6 / key light upper left | FLYWHEEL / RING GEAR |
+| 00:28.92-00:36.25 | 7.33 s | "But bangs come only now and then. A heavy flywheel keeps it turning between them, and its teeth are where the starter motor grabs." | The crank stalls; disc and ring gear at the bench; the flywheel slides on, six bolts; it carries the crank over. | medium, close-up, orbit / az 104-112, el 12 / hold, slow drift left 8 degrees, push 3 %; glide in and out (no whips, no cuts) | long lens, d 190.3 to 184.6 / key light upper left | FLYWHEEL / RING GEAR |
 | 00:36.25-00:38.92 | 2.67 s | "But now the burnt gas is stuck, with no way out." | The chamber is full of grey gas pressed against the blank head. | medium close / az 34-28, el 11 / hold, slow drift right 6 degrees, push 6 %; glide in and out (no whips, no cuts) | long lens, d 176.5 to 165.9 / key light upper left | BURNT GAS TRAPPED, ? |
 | 00:38.92-00:44.71 | 5.79 s | "Two valves fix that, one lets air in, one lets gas out. Springs snap them shut again." | Ports cut, guides, each valve with spring, retainer, keepers and bucket, then its runner. | close-ups / az 24-30, el 14 / hold, slow drift left 6 degrees, push 3 %; glide in and out (no whips, no cuts) | long lens, d 147.2 to 142.7 / key light upper left | INTAKE VALVE · AIR IN, EXHAUST VALVE · GAS OUT, VALVE SPRING / 2 KEEPERS |
 | 00:44.71-00:51.08 | 6.38 s | "But who opens them on time? A camshaft, with lobes like eggs. Each one pushes its valve as it turns." | Towers, cam tube at the bench, two lobes slide on, it drops in, caps and bolts; the lobes open the valves. | close-up to medium / az 28-34, el 12 / hold, slow drift left 6 degrees, pull back 28 %; glide in and out (no whips, no cuts) | long lens, d 143.1 to 183.2 / key light upper left | CAMSHAFT / ON 2 TOWERS, EGG-SHAPED LOBES |
@@ -631,7 +656,7 @@ Camera (v5): the film is 13 holds (`shots.js` HOLDS, one per subject) joined by 
 | 01:02.58-01:11.79 | 9.21 s | "Down, it draws air in. Up, it squeezes. Bang, it's shoved down. Up, it pushes gas out. Two turns of the crank, one bang." | One cycle in slow motion, the camera moving to the part that works in each stroke. | medium / az 58-64, el 12 / hold, slow drift left 6 degrees, pull back 25 %; glide in and out (no whips, no cuts) | long lens, d 256.3 to 320.4 / key light upper left | 1 INTAKE, 2 COMPRESSION, 3 POWER, 4 EXHAUST, 2 TURNS = 1 BANG |
 | 01:11.79-01:15.04 | 3.25 s | "That's a bumpy ride, so four cylinders take turns." | The single cylinder bumps; three cylinders arrive as kits of their sub-assemblies; firing order 1, 3, 4, 2. | medium to wide / az 64-70, el 18 / hold, slow drift left 6 degrees, pull back 20 %; glide in and out (no whips, no cuts) | long lens, d 433.6 to 520.3 / key light upper left | 1, 3, 4, 2 |
 | 01:15.04-01:20.75 | 5.71 s | "At three thousand RPM, each cylinder fires twenty-five times a second. Times four, a hundred." | The engine runs; the numbers build; the camera trucks past each counted cylinder. | wide, truck, wide / az 72-80, el 20 / hold, slow drift left 8 degrees, push 3 %; glide in and out (no whips, no cuts) | long lens, d 553.4 to 536.8 / key light upper left | 3000 RPM, 25 / SECOND PER CYLINDER, x 4, = 100 / SECOND |
-| 01:20.75-01:26.00 | 5.25 s | "Those tiny explosions are what move your car. So next time you hit the highway, just remember that" | The whole engine keeps running in section and the camera settles into the opening framing; the last frame runs into frame 0. | wide / to az 44, el 24 / glide, then hold 1's own drift | long lens, to d 269 / key light upper left | FIG. 1 line only |
+| 01:20.75-01:26.00 | 5.25 s | "Those tiny explosions are what move your car. So next time you hit the highway, just remember that" | The engine runs on in section, then small blocks close it; the whole engine of the last frame is frame 0. | wide / to az 44, el 24 / glide, then hold 1's own drift | long lens, to d 269 / key light upper left | FIG. 1 line only |
 
 ## Notes for editor
 
@@ -822,23 +847,22 @@ Copy these boxes into the script's **Checks**. The list is *synthesis*: reusable
 
 ### Known flaws
 
-- **"Grips" (v15):** the line names the grip before the crankshaft, so the rod cap closes 2.9 s after its word.
-- **Builds inside glides (v15):** ten builds begin in the last part of a camera glide (up to 0.49 s), so that the voice never waits: head, crank journals, flywheel, port, tower, cam sprocket and others.
-- **Head and gas (v15):** "goes on top" is the head going over the bore; it comes down onto the deck only after the gas is in (00:17.15-00:17.69).
+- **Builds inside glides (v16):** five builds and the first chain slide of shot 12 begin in the last part of a camera glide (cam tower 0.51 s, head 0.45 s, cam sprocket 0.45 s, chain slide 0.40 s, intake port 0.21 s, flywheel 0.12 s), so that the voice never waits. Nothing is still building when the camera leaves.
+- **Head and gas (v16):** on "goes on top" the head hovers 7 cm over the bore; it comes down onto the deck only after the gas is in (00:17.15-00:17.77).
 - **Subtitle holds (v15):** with no gaps in the voice, no cue can stay up 0.6 s after its words; `Times four, a hundred.` is also under 1.8 s.
 - **The last subtitle (v15)** stays up to the last frame and the first one takes its place on frame 0, like any other change of line.
 - **The cold open (v15)** is cut out of a running sentence: it starts with the voice already at speed and no breath. Judged by measurement and speech recognition only; a person has to hear it.
 
 - **Valves go in from above (stylised assembly order).** In a real head the valve goes in from the chamber side before the head is bolted down; here the head is already on the block when the valves are needed (shot 7), so each valve drops through its guide from above. The guides, springs, retainers, keepers, buckets and runners are fitted in their real order. The honest alternative (lift the head off, fit the valves from below, put it back) costs about 1.5 s the shot doesn't have, and lifting the head would also let the trapped gas out on screen.
 - **Stylised parts, flagged in the parts table:** the water jacket as four stacked block rings (a real block is one casting); a built-up crankshaft (true for single-cylinder engines, not for a forged inline-four crank); a ring gear with 48 teeth instead of about 110-150 (so it reads at 12 px a tooth and does not alias in shot 5's turning); rings and gasket drawn about 1.6-2 × thicker than real so they read; the timing chain pitch 1.257 cm (about 1.6 × a real 8 mm chain) so the links stay at about 13 px pitch even in the widest shot (shot 14, d 480).
-- **Crowded passages (fallback applied with the v3 approval):** the rod cap and its two bolts now land in shot 5's stall (0:23.0-0:23.35) instead of shot 4, and each valve's retainer and keepers land in one kit with its spring. Shot 4 (0:20.75-0:22.25, 13 pieces in three kit snaps) and shot 7 (11 events in 3.5 s) are still the densest passages.
+- **Crowded passages (v16):** shot 12 still has up to 46 kit pieces building at once (v15: 71), and two neighbouring cylinders overlap by about 0.1 s. Shots 4 and 7 stay dense.
 - **Kit snaps break the "one landing per beat" rule** of STYLE.md §5 on purpose; each is named in its shot. Shot 12 lands three whole cylinders as kits of pre-built sub-assemblies, so those pieces are not built one by one on screen (they were for cylinder 1).
 - **Labels over parts (v5, by decision):** with the parts framed close, a label, a subtitle or a display number may lie over a part or over another text; the placer of v4 is gone. A label whose part is cut by the frame points its leader at the frame edge.
-- **Long parts cut by the frame (v5):** the intake runner lands at 0:34.0 with 8 % of its box in the frame (its bolt rnbI1 0 %), the exhaust runner at 0:35.5 with 47 %; both are long pipes that run off the frame in the close valve frame.
-- **Shots 2, 3, 4 and 7 are still not at 70 % of the width:** the block with the piston above it, the head with its bolts, the piston with its rod and the valve pair are tall or thin, so the height of the frame binds before the width (34-62 %).
-- **The hook's push (v5):** the engine is whole only for the first 2.8 s; from there the camera pushes in over 4.6 s toward the block (avg 10 % of d a second, peak 1.58 % of d a frame) while the 100 lands and the engine comes apart, so the exploded view is seen close and cut by the frame edges.
-- **Glide 8 to 9 (v5):** the cam bench to the front end is the largest change of distance after the hook (d 74 → 121 over 2.2 s, peak 1.78 % of d a frame, 43 % a second), kept short because the last cam bolts land at 0:39.5 and the sprockets begin to grow at 0:41.7.
-- **Text overlap (v5):** the cylinder numbers (0:65.0-0:69.5) and the 3000 RPM display (from 0:67.9) share the top-left of the frame for 1.6 s; text positions are unchanged from v4.
+- **Long parts cut by the frame (v16):** 4 of 86 landings have less than 90 % of their box in the frame: hbolt1 81 %, hbolt2 71 %, runnerI 38 %, runnerE 38 %.
+- **Tall subjects (v16):** the block with the piston over it, the head and the valve pair are bound by the height of the frame, so they stay under 70 % of its width.
+- **The hook (v16):** the closed engine is whole for 1.5 s, then the cut opens it; the exploded view that follows is seen close and cut by the frame edges.
+- **Fastest zoom (v16):** 1.76 % of d a frame, at 00:13.42 (limit 2 %).
+- **Text over parts (v16):** the FIG. line runs over tall subjects in shots 2-4, 9 and 11; subtitles lie over the engine throughout.
 - **Detail switching:** the distance-merge rule switches a part's outline on and off; done only during camera moves or landings, it should not be seen, but a held frame near the 12 px threshold could show it. Check on the contact sheet.
 - **The slow-motion label in shot 11 is a computed value** (1/180 for a 0.04 s cycle shown in about 7.2 s); the actual speed curve comes from the master clock.
 - **Hands** are left out on purpose (user decision).

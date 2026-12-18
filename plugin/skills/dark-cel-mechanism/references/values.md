@@ -1,6 +1,6 @@
-# Dark Cel Mechanism: values and code (as of v15)
+# Dark Cel Mechanism: values and code (as of v17)
 
-Read when building the look, the motion or the sound. File names refer to this skill's `template/`, a working copy of the v15 film. `$LIB` is the lemo-opuscar root.
+Read when building the look, the motion or the sound. File names refer to this skill's `template/`, a working copy of the approved engine film v17. `$LIB` is the lemo-opuscar root.
 
 ## Frame and type
 
@@ -55,8 +55,23 @@ Colour goes by system, never by part. Split a system by flow direction when two 
 ## Camera (measured limits)
 
 - Zoom at most 2 % of the distance a frame; azimuth at most 0.25° a frame (v15 maxima: 1.76 % and 0.25°).
-- Drift in a hold: 3–12° of azimuth over the whole hold, one direction.
+- **Sway** (user's choice A, 2026-12-18): ±10° of azimuth, one full swing in about 10.75 s, ±1° of elevation. Use a whole number of swings a film, so the loop closes. Where path and sway together pass the azimuth limit, ease the sway's amplitude, never the glide times. Fit it with `template/whole-object/sway_fit.py`. The DSLR film stays at 0.248° a frame and swings 6–10° in most shots.
+- The path under the sway may drift 3–4° in a hold. Check framing and the section at both ends of the swing.
 - Glides between subjects: at least 1 s, smootherstep, finished before the next part grows in.
+
+## Opening and closing cut (DSLR test, 2026-12-18)
+
+| Step | Time |
+|---|---|
+| whole object at rest | 0–1.5 s |
+| cut open | about 1.75 s |
+| close again | about 1.3 s |
+| sound | ticks in the housing's real material, a soft seat at the close, at least 6 dB under the voice |
+| whole and at rest before the last frame | about 0.4 s |
+
+Blocks of about 1/30 of the object's width, pale-yellow line at the front, built with the voxel build run backwards. Labels and light rays wait until their part is visible. Code: `template/whole-object/`.
+
+**Strip-down** (approved in the engine film v17): seven layers from outside to inside in about 3.1 s, 0.5–0.7 s a layer, overlapping by up to 0.23 s, each sweeping along the object. Pieces leave in place by the reverse voxel build, tiny ones shrink to a dot, bolts turn out first. Moving parts come to rest before they leave; the camera holds the whole object until the second layer goes. Labels of a part end before the part does. One soft hit per group in its own material, not one per piece. Code: `STRIP` in `template/shots.js`, `leftOf` in `template/engine.js`, section 8 of `template/audio/gen_sfx_v9.py`.
 
 ## Sound
 

@@ -1,4 +1,4 @@
-// Cut audit (run from the library root): node films/dark-cel-mechanism-test/render/cut_audit.mjs [out.json]
+// Cut audit (run from the library root): node films/engine-four-stroke/render/cut_audit.mjs [out.json]
 // Samples engine.js window.CUTSTATE(tn) 48 times a second from the first build (7.6 s) to the end and follows every piece: when it enters,
 // whether it enters whole or cut, whether a cut reaches it later, how much of it the cut removes, and whether a piece that was animated is
 // hidden again. A piece fails if it is cut after it entered, if it is animated while wholly on the removed side, or if it vanishes.
@@ -9,6 +9,7 @@ const { browser, page } = await openDemo(path.relative(process.cwd(), film) || '
 const S = await import('../shots.js'), N = Math.floor((S.DUR - T0) * HZ), R = [];
 for (let a = 0; a < N; a += 240) R.push(...await page.evaluate(([a, b, hz, t0]) => { const o = []; for (let k = a; k < b; k++) o.push(window.CUTSTATE(t0 + k / hz)); return o; }, [a, Math.min(N, a + 240), HZ, T0]));
 await browser.close(); closeServer();
+for (const [k, r] of R.entries()) for (const id in r) { const [a, c] = id.split('@'); if (T0 + k / HZ < S.stripWin(a, +(c || 1) - 1)[1] + 1e-6) delete r[id]; }   // v17: shot 1's engine is still leaving
 const T = k => +(T0 + k / HZ).toFixed(2), ids = [...new Set(R.flatMap(r => Object.keys(r)))], rows = [];
 for (const id of ids) {
   const r = k => R[k][id]; let k0 = 0; while (!r(k0)) k0++;

@@ -37,7 +37,7 @@ def on(t, inst, pitch, dur, vel, pan=0, gain=1.0, why=''):
     assert 0 <= t < DUR
     ev.append((round(t, 3), inst, pitch, dur, vel, pan, gain)); cues.append(dict(t=round(t, 3), inst=inst, midi=round(pitch, 2), vel=vel, why=why))
 
-VIN = land('valveI'); FULL12 = q(next(b['t'] for b in EV['bangs'] if b['shot'] == 12))     # cylinder 1's bang in shot 12: the groove enters
+VIN = land('valveI'); T12 = next(b['t'] for b in EV['bangs'] if b['shot'] == 12 and b['cyl'] == 1); FULL12 = q(T12)     # cylinder 1's bang in shot 12: the groove enters
 # which layers play when: (from, marimba level, bass, glock accents); under .8 the marimba plays only the quarter notes. The last row is the
 # first row's setting, so the two sides of the seam are the same music
 SECT = [(0, 1.0, 1, 1), (q(SHOT[2]), .7, 1, 0), (q(SHOT[3]), 1.0, 1, 0), (q(SHOT[5]), .6, 1, 0), (W('L5b', 'flywheel'), .75, 1, 0), (q(SHOT[6]), .6, 1, 0), (q(SHOT[7]), .7, 1, 0),
@@ -76,7 +76,7 @@ for (l, w), n, o, why in [(('L11a1', 'down'), 'F', 4, 'intake'), (('L11a2', 'up'
 for t in np.arange(np.ceil(SHOT[11] / BAR) * BAR, SHOT[12] - 1, BAR):
     for k in range(3): on(t + .08 * k, 'vibraphone', chord_note(chord_at(t), k, 3), 1.75, .32, -.3 + .3 * k, .9, 'vibraphone pad (shot 11)')
 t = W('L11c', 'one'); on(t, 'glockenspiel', snap(t, 'G', 6), 1.5, .55, .2, .8, 'shot 11: 2 turns = 1 bang')
-for (cy, n), b in zip([(1, 'G'), (3, 'Bb'), (4, 'D'), (2, 'F')], [b for b in EV['bangs'] if b['t'] > SHOT[12]]):      # firing figure: one note per bang, in firing order
+for (cy, n), b in zip([(1, 'G'), (3, 'Bb'), (4, 'D'), (2, 'F')], [b for b in EV['bangs'] if b['t'] >= T12]):      # firing figure: one note per bang, in firing order
     assert b['cyl'] == cy; t = q(b['t']); on(t, 'marimba', snap(t, n, 5), .5, .85, {1: -.5, 3: .1, 4: .5, 2: -.1}[cy], 1.0, 'shot 12 firing figure, cylinder %d' % cy)
 on(FULL12, 'glockenspiel', snap(FULL12, 'G', 6), 1.5, .6, -.4, .9, 'shot 12: the groove enters')
 t = W('L13b', 'hundred'); on(t, 'glockenspiel', snap(t, 'G', 6), 3.0, .95, 0, 1.0, 'shot 13: = 100 / SECOND'); on(t, 'marimba', snap(t, 'G', 3), 1.6, .9, 0, 1.0, '')

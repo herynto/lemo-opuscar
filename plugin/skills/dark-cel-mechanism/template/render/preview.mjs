@@ -1,4 +1,4 @@
-// Half-size preview (run from the library root): node films/dark-cel-mechanism-test/render/preview.mjs <out.mp4> <audio.wav> [workers]
+// Half-size preview (run from the library root): node films/engine-four-stroke/render/preview.mjs <out.mp4> <audio.wav> [workers]
 // Every film frame, captured at 540 x 960, with one audio file under it as the only sound. Not the delivery render (core/render/video.mjs).
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { spawn, execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
 import { openDemo, closeServer } from '../../../core/render/page.mjs';

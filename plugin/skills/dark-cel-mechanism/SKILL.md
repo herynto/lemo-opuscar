@@ -5,11 +5,12 @@ description: Use when making, planning, scripting, revising or checking a video 
 
 # Dark Cel Mechanism
 
-Production rules for one film style, learned from fifteen versions of one film and the user's review of them. **The voice leads, the picture follows its words, and the film never seems to end.**
+Production rules for one film style, learned from fifteen versions of one film, two later films and the user's review of them. **The voice leads, the picture follows its words, and the film never seems to end.**
 
 - [references/values.md](references/values.md): colours, look, timing table, camera limits, mix levels, code to reuse, checks. Read before building.
-- [template/README.md](template/README.md): the working v15 code, what to keep and what to replace for a new subject, and stills that set the quality to reach. Start every build from it.
-- [references/changelog.md](references/changelog.md): every change from the first draft to v15 and the user's reason. Read before changing or questioning a rule.
+- [template/README.md](template/README.md): the working code of the approved engine film v17, with the whole object, the sway and the layered strip-down wired in; what to keep and what to replace for a new subject, and stills that set the quality to reach. Start every build from it.
+- [template/whole-object/README.md](template/whole-object/README.md): how the opening and closing cut and the slow sway are set for a new object. Every film uses them.
+- [references/changelog.md](references/changelog.md): every change since the first draft and the user's reason. Read before changing or questioning a rule.
 
 This skill adds to lemo-opuscar's own workflow (`AGENTS.md`, `DIRECTOR.md`, `TECHNIQUE.md` in the library root) and to the `lemo-script` skill. Where they differ, this skill wins on everything it states: timing, silences, speech rate, subtitles, sound and look. Their approval stops all stay. It also wins over the film's older `style/STYLE.md`. A new wish from the user wins over everything here.
 
@@ -19,7 +20,7 @@ This skill adds to lemo-opuscar's own workflow (`AGENTS.md`, `DIRECTOR.md`, `TEC
 2. **Bill of materials:** list the object's parts down to the smallest unit (rings, pins, clips, bolts, links, teeth), with material, colour role, and whether each survives the cut.
 3. **Script** (`lemo-script` skill), planned at 3.2 words a second over the film. Its timecodes are a plan; the recorded word times replace them.
 4. **Voice:** record every line and the loop line. Send the script, the full narration and a loop test together, and stop: the user approves the words by reading and the voice by ear. Measurements did not predict what the user liked.
-5. **Look:** copy `template/` into the film's folder, model the new parts, and make stills of one large, one medium and one small part. Compare them with `template/target/`; go on only when they match its detail and finish.
+5. **Look:** copy `template/` into the film's folder, model the new parts, and make stills of the whole closed object, and of one large, one medium and one small part. Compare them with `template/target/`; go on only when they match its detail and finish.
 6. **Animation,** scheduled from the recorded word times.
 7. **Sound effects and music** from the picture's event list, then mix and render.
 8. **Checks** in `references/values.md`, then deliver with the flaws you know of. Say what has only been measured and not watched or heard.
@@ -37,21 +38,25 @@ Heavy work runs in subagents. Each round writes a new `-vN.mp4` and keeps the ol
 - When builds need more time, write and record more words first. Time is never inserted under finished takes.
 
 **Loop**
-- The film opens on the finished object running, already cut open. It then comes apart and leaves the stage empty for the build, while the voice leads into the first part.
+- The film opens on the **whole object, closed and uncut**, so anyone recognises it at once. Hold it for about 1.5 s.
+- **Opening cut:** a front of small blocks then cuts the covering half away, starting over the part the voice names first, and leaves the finished section running. Never a fade or one slab sliding off. After that the object comes apart layer by layer, from outside to inside, so each layer that goes reveals what was behind it; pieces dissolve in place in small blocks, never all at once and never flung off screen, and the camera keeps the whole object in view until the inner layers go. This leaves the stage empty for the build, while the voice leads into the first part.
+- **Closing cut:** in the last shot the same small blocks close the object again. It is whole and at rest before the last frame, and that state is frame 0.
+- Model the covering half as its own pieces (`COVER`), complete from every angle the camera shows. The section pieces stay as they are.
 - The last line stops in mid-sentence and the film's first line completes it. Record both as one take, then split it.
 - Camera position and speed, the object's motion, light, labels, engine sound and music all run into frame 0.
-- The film has no title card, sign-off, closing reveal, last chord or fade.
+- The film has no title card, sign-off, last chord or fade. The closing cut is part of the loop, not an ending.
 
 **Assembly**
 - Model and build down to the smallest unit. Repeated pieces (links, teeth, bolts) go in one by one, each with its own sound.
 - Large and medium parts use the voxel build: a seed block, a front of blocks running through the part, the finished surface behind it. The part being built carries a pale-yellow line, with small cubes flying in and a small burst at the end.
 - Tiny parts grow from a dot in place, with the line and 2–4 cubes.
 - The same class of motion always takes the same time (`PACE`). Every move finishes and rests before the camera leaves. Gain time by overlapping builds or starting them earlier.
-- A part shown cut open enters already cut. Pieces in the removed half are not built, labelled or heard.
+- During the build, a part shown cut open enters already cut. Pieces in the removed half are not built, labelled or heard; only the opening and closing cuts show them.
 - For a housing that turns, keep the cut plane fixed in space so the section stays open to the viewer. The engine film had no such part, so test this in a still first.
 
 **Camera**
-- One continuous take: one steady hold per subject, a slow drift left or right, smooth glides between. The energy comes from the assembly, never from the camera.
+- **Slow sway:** the angle swings gently left and right through the whole film, builds and glides included. It is laid over the camera path and never changes the timing of the voice, builds or glides. Within a longer shot the viewer should see it go one way and come back.
+- One continuous take: one steady hold per subject, smooth glides between. The energy comes from the assembly, never from the camera.
 - The subject of the shot fills about 70–90 % of the frame width, or up to 90 % of the height when it is tall. Neighbours may run off the frame.
 - The subject is the sub-assembly being explained. Small pieces are built inside that shot, without a zoom of their own.
 
