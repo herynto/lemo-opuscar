@@ -122,6 +122,7 @@ Write an original score from the cue map, in the instruments of the style's soun
 - **Master**: `sh core/render/mux.sh video.mp4 mix.wav out.mp4 24 [grain]` muxes, runs a two-pass loudnorm to −14 LUFS with a true-peak limit, adds grain in ffmpeg and prints the measured loudness; it exits non-zero on any failure. On light backgrounds use less grain; for pixel and vector styles, none.
 - Films with grain baked into the picture compress badly; re-encode with `-tune grain` and a higher CRF.
 
+- **No effect covers the narration.** Balancing effects by their average lets single hits through. Also hold each hit (60 ms level, 200 Hz–6 kHz) at least 6 dB under the voice around it, by lowering the whole hit, and measure the closest one before delivery. Working code: the hit guard in `plugin/skills/dark-cel-mechanism/template/audio/gen_mix.py`.
 ## 7. Subtitles
 
 - Export `.srt` with `core/render/srt.py cues.json out.srt` (cues = `[{t0, t1, text}]`), and burn styled captions into the page itself: the caption design is part of the style.
