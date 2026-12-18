@@ -37,7 +37,7 @@ The fix that removes the cause is a mandatory, structured script stage. A longer
 - No change to `STYLE.md` files, `core/`, or any demo.
 - No new storyboard behaviour: the storyboard stays opt-in and comes after Look.
 - No per-platform publishing advice beyond what a formula needs for the script (safe zones, length).
-- Not tied to the user's private style `cutaway-mechanism-vertical` in `~/lemo-my-styles/`: the formula names library styles only.
+- Not tied to the user's private style `cutaway-mechanism-vertical` in `~/.claude/lemo/lemo-my-styles/`: the formula names library styles only.
 - No formulas besides the cutaway one in this change; the folder is made so more can be added.
 
 ## File layout
