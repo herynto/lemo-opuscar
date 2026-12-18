@@ -101,3 +101,5 @@ Run from `$LIB`. The scripts carry this film's names and paths, so adapt the cop
 | `render/frame.mjs --check` | camera limits above; landings inside the frame |
 | `render/determinism.mjs` | same frame, same bytes, in any order |
 | `audio/check_sync.py` | voice, subtitles and hits within one frame |
+| `audio/key_hits.py` | every cue with `key=1` at most 14 dB under the voice, or at least 3 dB over what sounds before it; a rise of less than 1 dB over what sounds before it is a warning to settle in the review |
+| `render/gate.mjs` | no subtitle with more than 40 % weak pixels (white under 3:1) round a short word; its stills looked at in full size; `REVIEW.md` closed |

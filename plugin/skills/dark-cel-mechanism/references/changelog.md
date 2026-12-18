@@ -147,3 +147,13 @@ Source film: `films/engine-four-stroke`, 2026-12-18. v16 rebuilt the v15 film wi
 - **Change:** seven overlapping layers from outside to inside over 4.96-8.08 s, each a reverse voxel build sweeping along the engine; the camera stays wide until 5.70 s.
 - **Cost:** the glide to the first bench now ends at 9.50 s, so the first cylinder is built while the camera still moves.
 - **Status:** approved by the user (2026-12-18), to be reused for the next films. `template/` is now the v17 source, with the cover, the sway and the strip-down wired in.
+
+## Elevator film, v2: a gate before the full render
+
+Source film: `films/elevator`, 2026-12-19. v2 added the whole object, the slow sway and the layered strip-down to the v1 film, on the same narration.
+
+- **User:** "good already", but why are there always fixes on offer after each render? Is there no step that finds them before it?
+- **Cause:** the checks covered timing, camera and loop. White subtitles over near-white doors were visible in the stills and named in a report before the render, yet nothing made them a stop. Broken outlines were missed because only shrunk stills were looked at. Nothing checked that the empty stage was empty, and the sound had an upper limit (the hit guard) but no lower one.
+- **Change:** the gate in `SKILL.md`, with `render/gate.mjs` (full-size stills, subtitle contrast, the closed review) and `audio/key_hits.py` (a floor for important sounds). `build.sh` stops before the full render until the review is closed.
+- **Limits:** set from two films. The approved engine film v17 passes the subtitle limit (worst line 38 %); the elevator's hook fails it (42 %).
+- **Status:** asked for by the user (2026-12-19); not yet used on a new film.

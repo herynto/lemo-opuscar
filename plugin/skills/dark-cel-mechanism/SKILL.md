@@ -22,10 +22,23 @@ This skill adds to lemo-opuscar's own workflow (`AGENTS.md`, `DIRECTOR.md`, `TEC
 4. **Voice:** record every line and the loop line. Send the script, the full narration and a loop test together, and stop: the user approves the words by reading and the voice by ear. Measurements did not predict what the user liked.
 5. **Look:** copy `template/` into the film's folder, model the new parts, and make stills of the whole closed object, and of one large, one medium and one small part. Compare them with `template/target/`; go on only when they match its detail and finish.
 6. **Animation,** scheduled from the recorded word times.
-7. **Sound effects and music** from the picture's event list, then mix and render.
-8. **Checks** in `references/values.md`, then deliver with the flaws you know of. Say what has only been measured and not watched or heard.
+7. **Sound effects and music** from the picture's event list, then mix.
+8. **The gate** (below). No full render before it is closed.
+9. **Render,** then the checks in `references/values.md` on the finished file, then deliver. Say what has only been measured and not watched or heard.
 
 Heavy work runs in subagents. Each round writes a new `-vN.mp4` and keeps the old files.
+
+## The gate before the full render
+
+A fault that shows in a still or a measurement is fixed here, not offered to the user after the render.
+
+1. **Run** the audits in `references/values.md`, `audio/key_hits.py` and `render/gate.mjs`.
+2. **Look at every still in `look/gate/` at full size** (1080 px wide, two halves a frame). Shrunk contact sheets hide broken outlines. Ask of each: is the subtitle easy to read, are thin outlines unbroken, is anything left on the empty stage (a shadow, a cube, a label), is the subject in frame, does each leader point at its part?
+3. **Collect every finding** in `look/gate/REVIEW.md`, also those in a subagent's report. A flaw named in a report is a finding, not a footnote.
+4. **Fix each one,** then run the gate again. Write `- [x] fixed: ...`; `- [x] left: ... because ...` only when the fix would break another rule or a choice the user made. With nothing found: `- [x] none: ...`. "Small" is not a reason. A `FAIL` from a script cannot be left.
+5. **Then render.** `build.sh` refuses while a line is open or the picture's source is newer than the review.
+
+After the render, only what needs motion or sound to judge may still be new. If a check on the finished file finds a fault that was visible before, fix it, render again and add the missing check here. Deliver with what only the user can judge (the feel of the motion, the sound by ear) and the `left` lines, not with a list of repairs to choose from.
 
 ## Rules
 
