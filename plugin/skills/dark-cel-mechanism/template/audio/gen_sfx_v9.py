@@ -599,7 +599,7 @@ for c in E['cover']:
     cues[:] = [q for q in cues if q['name'] != 'voxel tick']
     cues.append(dict(t=c['t0'], end=c['t1'], name='COVER %s: %d ticks along the cutting front, %d of them aluminium' % (c['kind'], len(tk), sum(a[2] for a in tk)), gain=COVER_G, pan='block x', src='events_v3.json cover', material=B['CAST_L'].name + ', ' + B['ALU'].name + ' (recorded)'))
     if 'seat' in c:
-        hit('CAST_L', c['seat'], .2, 0, 'COVER closed: a soft seat', 'events_v3.json cover', -4); hit('ALU_L', c['seat'], .16, 0, 'COVER closed: a soft seat (aluminium)', 'events_v3.json cover', -5); hit('RUBBER', c['seat'], .2, 0, 'COVER closed: a soft seat (gasket)', 'events_v3.json cover', -2)
+        hit('CAST_L', c['seat'], .2, 0, 'COVER closed: a soft seat', 'events_v3.json cover', -4, key=1); hit('ALU_L', c['seat'], .16, 0, 'COVER closed: a soft seat (aluminium)', 'events_v3.json cover', -5); hit('RUBBER', c['seat'], .2, 0, 'COVER closed: a soft seat (gasket)', 'events_v3.json cover', -2)
 # ---------------- 8. v17: the strip-down, layer by layer (events_v3.json strip) ----------------
 # Per layer and cylinder one soft hit in the material of the part that goes (grouped by the sweep, not by piece), bolts as one ratchet click a
 # cylinder, and a thin bed of ticks, at most one a frame, while blocks are leaving. Chain and teeth as a run. Own random row, placed last.
@@ -614,7 +614,7 @@ for li, l in enumerate(ST['layers']):
     for pid, bank, g, sm in MAIN[l['name']] + EXTRA.get(l['name'], []):
         for p in ps:
             if p['id'] != pid or ((pid, bank, g, sm) in EXTRA.get(l['name'], []) and p['cyl'] % 2): continue
-            hit(bank, p['t0'] + FR, SG * g, p['pan'], '%s: %s, cylinder %d' % (nm, pid, p['cyl']), src, sm + .5 * jit(pid + str(p['cyl']))); ns += 1
+            hit(bank, p['t0'] + FR, SG * g, p['pan'], '%s: %s, cylinder %d' % (nm, pid, p['cyl']), src, sm + .5 * jit(pid + str(p['cyl'])), **({'key': 1} if (pid, bank, g, sm) == MAIN[l['name']][0] and p['cyl'] == 4 else {})); ns += 1   # key: key_hits.py watches one hit a layer
     for cy in (4, 3, 2, 1):                                      # bolts turning out: one click a cylinder
         b = [p for p in ps if p['cyl'] == cy and p['snd'] == 'RAT']
         if b: x, k = click_take(); place(x, k, b[0]['t0'] + .5 * FR, SG * .5, b[0]['pan'], nm + ': bolts, cylinder %d' % cy, src, None, material='steel ratchet wrench (recorded)'); ns += 1

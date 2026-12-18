@@ -25,6 +25,7 @@ The whole object at both ends, the slow sway and the layered strip-down are wire
 | `audio/gen_music.py` | instruments, the wrap-round at the seam | notes, chords, cues, number of bars |
 | `audio/gen_mix.py`, `render/mux_loop.py` | all | the narration's file name |
 | `audio/voice/draft3/` | the method | the lines in `mk.py`; the seeds, loop text and cut point in `gen.sh` and `takes.py`; the gap weights in `asm.py` |
+| `render/gate.mjs`, `audio/key_hits.py` | all: the gate before the full render | `key=1` on the new film's important hits in `gen_sfx` |
 | `render/*.mjs`, `audio/check_sync.py` | the tests and their limits | part, shot and word names |
 
 ## Build order
@@ -35,7 +36,8 @@ Run from `$LIB`, Python with `.venv/bin/python`; the voice scripts run from thei
 2. **Picture:** schedule from `timing.json`, then the audits and stills.
 3. **Events:** `render/events.mjs` writes `audio/events_v3.json`.
 4. **Sound:** `gen_music.py` and `gen_sfx_v9.py`, then `gen_mix.py`, then `check_sync.py`.
-5. **Film:** `core/render/video.mjs` with its own `--out`, then `render/mux_loop.py <video> <out.mp4>`. `build.sh` runs steps 3 to 5.
+5. **Gate:** `audio/key_hits.py`, then `render/gate.mjs`; look at `look/gate/`, fix, write `look/gate/REVIEW.md` (SKILL.md, The gate). `build.sh` stops here until it is closed.
+6. **Film:** `core/render/video.mjs` with its own `--out`, then `render/mux_loop.py <video> <out.mp4>`. `build.sh` runs steps 3 to 6.
 
 ## Quality target
 

@@ -8,7 +8,11 @@ cd "$LIB"
 node "$F/render/events.mjs"                                                  # picture -> audio/events_v3.json
 "$PY" "$F/audio/gen_music.py"; "$PY" "$F/audio/gen_sfx_v9.py" | tail -1; "$PY" "$F/audio/gen_mix.py" | tail -1
 "$PY" "$F/audio/check_sync.py"
-[ "$1" = --sound ] && [ -f "$SILENT" ] || node core/render/video.mjs "films/$NAME" --size 1080x1920 --fps 24 --workers 4 --out "$SILENT" | tail -1
+"$PY" "$F/audio/key_hits.py"                                                  # no important sound too faint
+if [ "$1" != --sound ] || [ ! -f "$SILENT" ]; then
+  node "$F/render/gate.mjs" --subs; node "$F/render/gate.mjs" --passed        # the gate: no full render with an open finding
+  node core/render/video.mjs "films/$NAME" --size 1080x1920 --fps 24 --workers 4 --out "$SILENT" | tail -1
+fi
 "$PY" "$F/render/mux_loop.py" "$SILENT" "$F/$NAME-$V.mp4"
 node "$F/render/stills.mjs"                                                  # poster.jpg, subtitles_en.srt
 "$PY" "$F/render/check_final.py" "$F/$NAME-$V.mp4"
