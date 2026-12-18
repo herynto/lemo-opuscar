@@ -64,6 +64,7 @@ Colour goes by system, never by part. Split a system by flow direction when two 
 - **Effects:** `~/.claude/lemo/lemo-sfx/`, material table in its `README.md`. Weak spots there: no true rubber or ceramic recordings, no brass bank, metals chosen by spectrum. When a material is missing, look for a CC0 recording first; otherwise use the nearest bank and tell the user.
 - **Crowding:** −1.5 dB per neighbour within 60 ms (at most −4.5); ratchet clicks at least 45 ms apart.
 - **Mix:** in the speech parts, music 16.5 dB and effects 10.6 dB under the voice; −14 LUFS; peak at most −1 dBFS.
+- **Hit guard:** after that balance, each effect's 60 ms level (200 Hz–6 kHz) is held at least 6 dB under the voice around it (`HIT_UNDER_DB` in `audio/gen_mix.py`). The average then falls to about 13–14 dB under the voice; do not raise the effects again to win it back. Check `hit_guard.closest_after_db` in `measure.json`: about 6 or more.
 
 ## Code to start from
 

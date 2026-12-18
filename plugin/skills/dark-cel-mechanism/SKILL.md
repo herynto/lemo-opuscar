@@ -67,6 +67,7 @@ Heavy work runs in subagents. Each round writes a new `-vN.mp4` and keeps the ol
 **Sound**
 - Recorded sounds chosen by the part's real material: steel, cast iron, aluminium, rubber, ceramic, gas.
 - Music stays low: 16.5 dB under the voice.
+- No effect covers the narration: every single hit stays at least 6 dB under the voice around it, the signature sound included. The average level does not show this; check hit by hit.
 
 ## When the user reviews a version
 

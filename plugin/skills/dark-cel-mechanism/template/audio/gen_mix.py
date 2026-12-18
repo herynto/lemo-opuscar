@@ -44,7 +44,28 @@ MUSIC_UNDER_DB, SFX_UNDER_DB = 16.5, 10.6
 speech = act > .5; rv = rms(vo[speech])
 def under(s): return float(db(rv / rms(s.mean(1)[speech])))
 gm = 10 ** ((under(Mduck) - MUSIC_UNDER_DB) / 20); gx = 10 ** ((under(Xduck) - SFX_UNDER_DB) / 20)
-Mduck *= gm; Xduck *= gx; bus = vo_st + Mduck + Xduck
+Mduck *= gm; Xduck *= gx
+
+# ---- hit guard: an average lets single hits through, so every effect is also held under the voice one by one ----
+# The effect's 60 ms level (200 Hz-6 kHz, where words live) stays HIT_UNDER_DB under the voice around it; a quiet word counts as at most
+# 6 dB below the usual voice level. The gain moves before the hit and lets go slowly, so a hit gets quieter as a whole and keeps its shape.
+# Runs after the balance: never raise the effects again to win back the average.
+HIT_UNDER_DB = 6.0
+_sp = butter(2, [200, 6000], 'band', fs=SR, output='sos')
+def blevel(x, w): return 10 * np.log10(np.maximum(uniform_filter1d(sosfiltfilt(_sp, np.concatenate([x] * 3)) ** 2, int(w * SR)), 1e-12))[N:2 * N]
+vl = blevel(vo, .3); vmed = float(np.median(vl[speech])); vref = np.clip(vl, vmed - 6, vmed)
+def margin(s): return vref - blevel(s.mean(1), .06)
+def guard(s):
+    for _ in range(4):
+        need = np.maximum(0, HIT_UNDER_DB - margin(s))
+        if need.max() < .3: break
+        w = int(.06 * SR); need = np.concatenate([need] * 3); need = uniform_filter1d(maximum_filter1d(need, 2 * w + 1), w)   # early and wide enough to cover the whole hit
+        s = s * (10 ** (-need[N:2 * N] / 20))[:, None]
+    return s
+before = margin(Xduck); Xduck = guard(Xduck); after = margin(Xduck)
+hit_guard = dict(limit_db=HIT_UNDER_DB, closest_before_db=float(before.min()), closest_after_db=float(after.min()), share_held=float((before < HIT_UNDER_DB).mean()))
+assert after.min() > HIT_UNDER_DB - .6, hit_guard
+bus = vo_st + Mduck + Xduck
 
 # ---- master: one gain to -14 LUFS and a look-ahead limiter that sees the peaks between samples (4x) and moves both channels together ----
 CEIL_DB = -1.8                                                    # leaves room for what AAC adds
@@ -73,7 +94,7 @@ big = np.abs(bus * gtot).max(1); on = big > .05; gr = db(np.abs(x).max(1)[on] / 
 v2 = wavfile.read(HERE + '/vo.wav')[1][:, 0].astype(float); ref = sf.read(HERE + '/narration_draft_v15.wav')[0]; g = (v2 @ ref) / (ref @ ref)
 def around(y): return round(float(db(rms(y[-SR:]))), 1), round(float(db(rms(y[:SR]))), 1)
 h = SR // 20; step = np.abs(np.diff(np.concatenate([x[-h:], x[:h]]), axis=0)).max(1); rest = np.delete(step, h - 1)
-out = dict(lufs=I, true_peak_dbfs=TP, voice_minus_music_db=under(Mduck), voice_minus_sfx_db=under(Xduck), speech_share=float(speech.mean()),
+out = dict(lufs=I, true_peak_dbfs=TP, voice_minus_music_db=under(Mduck), voice_minus_sfx_db=under(Xduck), hit_guard=hit_guard, speech_share=float(speech.mean()),
            voice_vs_narration=dict(gain_db=float(db(g)), residual_db=float(db(rms(v2 - g * ref) / rms(v2)))),
            limiter=dict(max_db=float(-gr.min()), share_over_1db=float((gr < -1).mean()), share_over_3db=float((gr < -3).mean())),
            seam_1s_before_after_db=dict(mix=around(x), music=around(Mduck * gtot), sfx=around(Xduck * gtot), voice=around(vo_st * gtot)),

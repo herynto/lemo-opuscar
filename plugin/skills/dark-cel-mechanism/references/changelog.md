@@ -117,3 +117,12 @@ Source film: `films/dark-cel-mechanism-test` in the lemo-opuscar clone ("How a 4
 - **Loop:** the last line stops in mid-sentence ("…just remember that") and the first line completes it ("at 3,000 RPM…"), recorded as one take and then split. Camera position and speed, crank, gas, light and labels arrive at the frame-0 state. No title card, sign-off, closing reveal, last chord or fade.
 - **Sound:** mixed as a ring; music 16.5 dB under the voice; own mux, because `core/render/mux.sh` starts its loudness filter from rest at the seam.
 - **Known flaws when delivered:** "grips" (shot 4) comes about 3 s before its picture; "= 100 / SECOND" covers the engine (shot 13); four hits measure about 0.05 s off; shot-12 kits build many parts at once.
+
+## DSLR camera film, v2: no effect over the voice
+
+Source film: `films/dslr-camera`, 2026-12-18.
+
+- **User:** some assembly sounds are exaggerated or too loud and partly cover the narration; apply this to other films too.
+- **Cause:** `audio/gen_mix.py` balanced the effects only by their average over the speech (10.6 dB under the voice). Single landings still came out up to 11.5 dB **over** it: mirror box, magnet, circuit board, front plate, the mirror clack.
+- **Change:** a hit guard after the balance holds each effect at least 6 dB under the voice around it. It acts on 9 % of the film; quiet ticks keep their balance. Also in `template/audio/gen_mix.py`.
+- **Status:** user: "good enough" (2026-12-18); kept.
