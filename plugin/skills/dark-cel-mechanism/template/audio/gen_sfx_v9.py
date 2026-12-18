@@ -72,10 +72,14 @@ def rise_start(x):
 
 class Bank:
     """a set of takes of one material, played round-robin; each take is cut at its attack, filtered, faded and RMS-levelled once"""
-    def __init__(self, items, maxdur, lpf=None, hpf=None, tail=.35, gain=1.0, name=''):
+    def __init__(self, items, maxdur, lpf=None, hpf=None, tail=.35, gain=1.0, name='', body=False):
         self.name = name; self.gain = gain; self.n = 0; self.takes = []; self.files = []
         for pack, fn in items:
-            x = load(pack, fn); j, i = rise_start(x); pre = min(j, int(.002 * SR)); s = j - pre; seg = x[s:s + int((maxdur + .002) * SR)].copy()
+            x = load(pack, fn); j, i = rise_start(x)
+            if body:                                               # v16: some bangs crackle first and boom 50 ms later. The boom is the hit: it goes on the event, the crackle leads in
+                y = smooth(hp(x, 400), 192); d = y[192:] - y[:-192]; i0 = max(0, i - 480); b = int(np.argmax(d[i0:i + int(.1 * SR)])) + i0 + 96
+                if b - i > .02 * SR: i = b
+            pre = min(j, int(.002 * SR)); s = j - pre; seg = x[s:s + int((maxdur + .002) * SR)].copy()
             if lpf: seg = sosfilt(butter(2, lpf, 'low', fs=SR, output='sos'), seg)
             if hpf: seg = sosfilt(butter(2, hpf, 'high', fs=SR, output='sos'), seg)
             seg = self._fade(seg, tail, pre); k = i - s
@@ -131,7 +135,7 @@ B['RUBBER'] = Bank([(S100, 'hit_03.ogg'), (S100, 'hit_04.ogg'), (S100, 'plop_02.
                     (BFH, 'bfh1_hit_08.ogg'), (BFH, 'bfh1_hit_06.ogg')], .14, lpf=1800, tail=.5, gain=1.1, name='rubber')
 B['CERAMIC'] = Bank([(S100, 'dishes_02.ogg'), (S100, 'dishes_04.ogg'), (S100, 'dishes_01.ogg'), (S100, 'glass_01.ogg'), (S100, 'glass_03.ogg'), (S100, 'glass_02.ogg')], .16, hpf=700, gain=.8, name='ceramic')
 B['WOOD'] = Bank([(MW, 'wood_hit_08.ogg'), (MW, 'wood_hit_09.ogg'), (MW, 'wood_hit_05.ogg'), (MW, 'wood_hit_07.ogg')], .2, gain=1.0, name='wood')
-B['BANG'] = Bank([(BANGP, 'bang_05.ogg'), (BANGP, 'bang_08.ogg'), (BANGP, 'bang_10.ogg'), (BANGP, 'bang_02.ogg'), (BANGP, 'bang_07.ogg'), (BANGP, 'bang_01.ogg'), (BANGP, 'bang_04.ogg')], .55, lpf=4000, tail=.6, gain=1.0, name='combustion')
+B['BANG'] = Bank([(BANGP, 'bang_05.ogg'), (BANGP, 'bang_08.ogg'), (BANGP, 'bang_10.ogg'), (BANGP, 'bang_02.ogg'), (BANGP, 'bang_07.ogg'), (BANGP, 'bang_01.ogg'), (BANGP, 'bang_04.ogg')], .55, lpf=4000, tail=.6, gain=1.0, name='combustion', body=True)
 B['BOOM'] = Bank([(BANGP, 'bang_03.ogg'), (BANGP, 'bang_09.ogg'), ('oga-muffled-distant-explosion', 'NenadSimic_-_Muffled_Distant_Explosion.wav')], .9, lpf=1500, tail=.6, gain=1.0, name='combustion (low)')
 B['PUFF'] = Bank([(SW, 'swish-3.wav'), (SW, 'swish-5.wav'), (SW, 'swish-7.wav'), (SW, 'swish-4.wav'), (SW, 'swish-8.wav')], .19, lpf=900, tail=.6, gain=1.0, name='air puff')
 B['SWISH'] = Bank([(SW, 'swish-9.wav'), (SW, 'swish-7.wav'), (SW, 'swish-8.wav'), (SW, 'swish-10.wav'), (SW, 'swish-11.wav'), (SW, 'swish-12.wav')], .2, tail=.5, gain=1.0, name='air swish')
@@ -342,7 +346,7 @@ for l in c1:
     bank = bank_of(pid, fam); size = SIZE_OF_FAM(fam); sm = semis(pid, size, 2.0 if fam == 'RING' else 0.0)
     if fam == 'K-M+clicks':
         hit('STEEL_M', t, g, pan, 'STEEL_M ' + pid, src, sm)
-        for k in range(3): x, kk = click_take(); place(x, kk, t + .06 + k * .05, .5, pan, 'tensioner plunger click (recorded ratchet)', 'SCRIPT.md shot 9 (three small ratchet clicks on the tensioner landing)', None, material='steel ratchet wrench (recorded)')
+        for k in range(3): x, kk = click_take(); place(x, kk, t + .06 + k * .05, .28, pan, 'tensioner plunger click (recorded ratchet)', 'SCRIPT.md shot 9 (three small ratchet clicks on the tensioner landing)', None, material='steel ratchet wrench (recorded)')
         continue
     if fam == 'SLIDE':
         slide_hit(.16, t, g, pan, 'SLIDE ' + pid, src, 'STEEL_S', sm)
@@ -375,7 +379,7 @@ for (pid, cy), v in VOXEL.items():
     for tf, n in v['pops']:
         dens = n / top; m = 1 + int(round(2.4 * dens ** .7)); u = (tf - v['t0']) / dur
         for j in range(m):
-            x, k = grain(bank, sm + 1.8 * (tr.random() - .5) + 1.2 * u); place(x, k, tf + FR * (j + .8 * tr.random()) / m, tg * (.65 + .5 * u) * (.6 + .6 * tr.random()), v['pan'] + .16 * (tr.random() - .5), 'voxel tick', '', None); ntick += 1
+            x, k = grain(bank, sm + 1.8 * (tr.random() - .5) + 1.2 * u); place(x, k, tf + FR * (j + .8 * tr.random()) / m, tg * (.65 + .5 * u) * (.5 if v['t1'] - tf < 3.5 * FR else 1) * (.6 + .6 * tr.random()), v['pan'] + .16 * (tr.random() - .5), 'voxel tick', '', None); ntick += 1
     cues.append(dict(t=v['t0'], name='BUILD %s: %d ticks of its own material, density after the front (%d blocks), %.2f-%.2f' % (pid, ntick - n0, v['blocks'], v['t0'], v['t1']), gain=TICKG, pan=v['pan'], src='events_v3.json voxel (shots.js VOX)', material=B[bank].name + ' (recorded)'))
 # the kits: at most one tick every half frame per cylinder, quieter (three cylinders build at once)
 for cy in (2, 3, 4):
@@ -390,7 +394,7 @@ for cy in (2, 3, 4):
 cues[:] = [c for c in cues if c['name'] != 'voxel tick']
 
 # ---------------- 2. shot 12 kits: per cylinder, per kit step, one sound (SCRIPT.md shot 12), a step lower each kit ----------------
-KIT = {'throw': ('STEEL_M', 'M', .5, 0), 'block': ('CAST_XL', 'XL', .75, 3), 'piston': ('ALU_L', 'L', .55, 6), 'head': ('ALU_L', 'L', .55, 9), 'cam': ('STEEL_M', 'M', .45, 12)}   # frames: shots.js KIT_STEP
+KIT = {'throw': ('STEEL_M', 'M', .5, 0), 'block': ('CAST_XL', 'XL', .75, 4), 'piston': ('ALU_L', 'L', .55, 8), 'head': ('ALU_L', 'L', .55, 12), 'cam': ('STEEL_M', 'M', .45, 17)}   # frames: shots.js KIT_STEP
 kitT = {cy: min(l['t'] for l in E['landings'] if l['cyl'] == cy) for cy in (2, 3, 4)}
 kpan = {2: .05, 3: .2, 4: .35}
 KPOP = {'throw': 330, 'block': 150, 'piston': 220, 'head': 200, 'cam': 300}
@@ -402,7 +406,7 @@ for cy, T in kitT.items():
         if kit == 'block':
             put_s(sub(44), T + fr * FR, SUBG, 0, 'SUB under the block kit, cylinder %d' % cy, 'SCRIPT.md shot 12')
         if kit == 'head': hit('RUBBER', T + fr * FR, g * .4, kpan[cy], 'RUBBER gasket under the head kit, cylinder %d' % cy, 'SCRIPT.md shot 12', 0)
-    ratchet_run(T + 15 * FR, .32, kpan[cy], 'RAT flurry, cylinder %d bolts' % cy, 'SCRIPT.md shot 12 (T + 15 frames)')
+    ratchet_run(T + 19 * FR, .32, kpan[cy], 'RAT flurry, cylinder %d bolts' % cy, 'SCRIPT.md shot 12 (T + 19 frames)')
 XE = E['xEnd']
 for (a, x0), (b, x1) in zip(XE, XE[1:]):
     if x1 != x0:
@@ -416,8 +420,8 @@ for c in E['cuts']:
 # ---------------- 4. air under the moves of objects ----------------
 assert not E['whips'], 'v4 has no camera whips'
 HB = next(l['move'] for l in E['landings'] if l['part'].startswith('head ('))
-AP = E['apart']
-SOFT = [(*AP['fly'], .22, 0, 1), (HB[0], HB[1], .1, -.15, 3)]
+REST = E['strip']['rest']; hiss(.4)                                # v17: no air under a fly-out any more (its draw is still taken)
+SOFT = [(HB[0], HB[1], .1, -.15, 3)]
 for a, b, g, pan, sh in SOFT:
     d = max(.12, b - a); y = hiss(d); y = norm(lp(y, 7000) * np.sin(np.pi * t_(d) / d) ** 2)
     put_s(y, a, g, pan, 'WH soft move %.2f-%.2f (air)' % (a, b), 'SCRIPT.md shot %d' % sh, material='air (recorded hiss)')
@@ -432,8 +436,11 @@ def bang_at(t, cy, g, pan, name, src, hero=False, semi_extra=0.0):
     x, k = B['BANG'].take(CYS[cy] + semi_extra, dur=d); place(x, k, t, g, pan, name, src, B['BANG'])
     sp, ks = B['CERAMIC'].take(2.0, dur=.03); place(sp, ks, t, g * .12, pan, 'spark tick (plug ceramic)', src, B['CERAMIC'])
 nb = 0
+# v17: the engine stops earlier than in v16; the takes of the shot-1 sounds that fell away are skipped, so every sound of shots 2-14 keeps its own
+GONE = dict(bangs=2, valves=6, teeth=25)
 for b in E['bangs']:
     t = b['t']
+    if t > 8 and GONE['bangs']: B['BANG'].n += GONE['bangs']; B['CERAMIC'].n += GONE['bangs']; GONE['bangs'] = 0
     hero = next((g for th, g in HERO.items() if abs(t - th) < .02), None)
     quick = b['shot'] in (1, 12, 13, 14)
     g = hero if hero else (.28 if quick else .5)
@@ -449,6 +456,7 @@ put_s(sub(40, .5), T100, .7 * .55, 0, 'SUB 40 Hz on the kick', 'SCRIPT.md shot 1
 nv = 0
 for v in E['valves']:
     t = v['t']
+    if t > 8 and GONE['valves']: B['STEEL_S'].n += GONE['valves']; GONE['valves'] = 0
     base = .12 if v['shot'] in (1, 12, 13, 14) else .26
     hit('STEEL_S', t, base * (1 if v['open'] else .45) * 1.1, v['pan'], 'valve tick %s %s cyl %d (steel valve on seat)' % (v['kind'], 'open' if v['open'] else 'close', v['cyl']), 'events_v3.json valves (lobe lift)', 1.5 if v['kind'] == 'in' else .5); nv += 1
     if v['open'] and v['cyl'] == 1 and SHOT[8] <= t < SHOT[12]: hit('STEEL_M', t, .12, v['pan'], 'bucket tap (steel)', 'SCRIPT.md shot 8 (lobe presses a bucket)', 1.0)
@@ -456,6 +464,9 @@ for v in E['valves']:
 cp = E['chainPan']; pan_at = lambda t: cp[min(len(cp) - 1, int(t / .5))][1]
 nt = 0
 for t in E['teeth']:
+    if t > 8:
+        for _ in range(GONE['teeth']): chain_take(); rng.random(2)
+        GONE['teeth'] = 0
     x, k = chain_take(1.2 * (rng.random() - .5)); place(x, k, t, .075 * (.6 + .8 * rng.random()), float(np.clip(pan_at(t), -.9, .9)), 'chain tooth tick', 'events_v3.json teeth', None); nt += 1
 cues[:] = [c for c in cues if c['name'] != 'chain tooth tick']
 cues.append(dict(t=E['teeth'][0] if E['teeth'] else 0, name='CHN chain teeth: %d recorded link ticks (every 22.5 deg of crank, 16 teeth) when the chain is on' % nt, gain=.075, pan='chain x', src='events_v3.json teeth', material='steel chain (recorded)'))
@@ -533,13 +544,13 @@ for s_ in E['springs']:
     x, k = B['SPRING'].take(.5 if s_['valve'] == 'intake' else 0); place(x, k, s_['lock'], .3, pn, 'SPR release sproing (%s)' % s_['valve'], 'events_v3.json springs.lock', B['SPRING'])
     hit('STEEL_S', s_['lock'], .34, pn, 'valve snaps shut on its seat (steel, %s)' % s_['valve'], 'events_v3.json springs.lock', -1.0 if s_['valve'] == 'exhaust' else .5)
 
-# the crank and flywheel hum, following the crank speed (synthetic, low under the recordings). v15: the crank is there in shot 1 until the come-apart
+# the crank and flywheel hum, following the crank speed (synthetic, low under the recordings). v15: the crank is there in shot 1 until it stands still
 # and from its seating in shot 4 on; filters run over two turns of the ring and the phases are scaled to whole turns, so it has no seam
 N = NBUF; tt = np.arange(N) / SR
 def ring(x, f, o): return lp(np.concatenate([x, x]), f, o)[N:]
 CR_T = next(l['t'] for l in E['landings'] if l['part'].startswith('crankshaft (')); FW_T = next(l['t'] for l in E['landings'] if l['part'].startswith('flywheel ('))
-cr = np.array(E['crank']); om = np.interp(tt, cr[:, 0], np.minimum(np.abs(cr[:, 1]), 1080)); om[(tt > AP['t1']) & (tt < CR_T)] = 0; rev = ring(om, 8, 1) / 360.0
-pres = ring(((tt < AP['t0']) | (tt >= CR_T)).astype(float), 12, 1)
+cr = np.array(E['crank']); om = np.interp(tt, cr[:, 0], np.minimum(np.abs(cr[:, 1]), 1080)); om[(tt > REST) & (tt < CR_T)] = 0; rev = ring(om, 8, 1) / 360.0
+pres = ring(((tt < REST) | (tt >= CR_T)).astype(float), 12, 1)
 fly = np.where(tt < CR_T, 1.0, np.clip((tt - FW_T) / .6, 0, 1))
 f = (46 + 36 * np.minimum(rev, 3)) * TUNE
 def whole(c): return c * (round(c[-1]) / c[-1])                    # cycles so far, stretched by less than half a cycle over the film, to end on a whole one
@@ -547,13 +558,12 @@ phz = 2 * np.pi * whole(np.cumsum(f) / SR); th = 2 * np.pi * whole(np.cumsum(rev
 amp = np.sqrt(np.minimum(rev, 3)) * pres * (.55 + .45 * fly) * (1 + .25 * np.cos(th))
 hum = (np.sin(phz) + .45 * np.sin(2 * phz) + .2 * np.sin(3 * phz)) * amp * .14
 if not CHECK: buf[:, 0] += hum; buf[:, 1] += hum
-cues.append(dict(t=0.0, name='crank/flywheel hum: f = (46 + 36 rev/s) * tune Hz, amplitude sqrt(rev/s), weight from the flywheel landing; runs across the seam; off while there is no crank (%.2f-%.2f) (synthetic, lowered)' % (AP['t0'], CR_T) + '', gain=.14, pan=0, src='events_v3.json crank'))
+cues.append(dict(t=0.0, name='crank/flywheel hum: f = (46 + 36 rev/s) * tune Hz, amplitude sqrt(rev/s), weight from the flywheel landing; runs across the seam; off while there is no crank (%.2f-%.2f) (synthetic, lowered)' % (REST, CR_T) + '', gain=.14, pan=0, src='events_v3.json crank'))
 
 # ---------------- 6. shot one-offs from SCRIPT.md ----------------
-for k in range(40):   # the come-apart: bolts backing out, recorded ratchet clicks spread over the whole come-apart, panned across the engine
-    t = AP['t0'] + (AP['t1'] - AP['t0']) * (k / 40) ** .8; x, kk = click_take(); place(x, kk, t, .22 + .12 * rng.random(), -.6 + 1.2 * rng.random(), 'come-apart RAT click (recorded)', 'SCRIPT.md shot 1 (0:06.75-0:07.25)', None, material='steel ratchet wrench (recorded)')
-for k in range(6): hit('CLIP', AP['t0'] + .05 + k * .13, .3, -.4 + .16 * k, 'unclip (steel clip)', 'SCRIPT.md shot 1', 0)
-put_s(air(AP['t1'] - AP['t0']), AP['t0'], .16, 0, 'rising air lift (recorded air)', 'SCRIPT.md shot 1 (0:06.75)', material='air (recorded hiss)')
+# v17: the come-apart's clicks, clips and air lift are gone (section 8 voices the strip-down); their draws are still taken, so every later sound keeps its take
+for k in range(40): click_take(); rng.random(2)
+B['CLIP'].n += 6; air(.9)
 PM = next(l['move'] for l in E['landings'] if l['part'].startswith('piston ('))
 put_s(air(PM[1] - PM[0], 1200, 5000, rise=False), PM[0], .14, 0, 'short falling air under the piston drop (recorded air)', 'SCRIPT.md shot 2 (v8 0:10.75-0:11.0)', material='air (recorded hiss)')
 put_s(air(.9, 2500, 7500, rise=False), E['ballT'] - .05, .25, -.2, 'air hiss as the balls fall in (recorded air)', 'SCRIPT.md shot 3 (v8 0:13.45)', material='air (recorded hiss)')
@@ -571,12 +581,58 @@ sc = scrape(min(1.6, PWR - W('L11a2', 'up') - .05)); put_s(sc, W('L11a2', 'up'),
 put_s(air(.8, 400, 3000, rise=False), W('L11b2', 'up'), .26, .25, 'gas rush out of the exhaust runner (recorded air)', 'SCRIPT.md shot 11 (L11b2 "up")', material='air (recorded hiss)')
 for t in (W('L11c', 'two'), W('L11c', 'of')): hit('STEEL_S', t, .18, 0, 'soft tick, one per counted crank turn', 'SCRIPT.md shot 11 (L11c)', -2.0)
 for t in (W('L12', 'bumpy'), W('L12', 'bumpy') + .25): hit('WOOD', t, .3, 0, 'plinth wood knock under the bump (recorded wood)', 'SCRIPT.md shot 12 (L12 "bumpy")', -1.0)
+# ---------------- 7. v16: the opening and the closing cut (after the DSLR film v3) ----------------
+# One tick per group of blocks as the front passes: cast iron for the block, aluminium for the head and the cam cover, panned to the block; up to 3 a
+# frame, crowding rule as for the landings. Placed last, with its own random row, so every sound above keeps its takes. The closing ends on a soft seat.
+COVER_G = .42; cr_ = np.random.default_rng(1616)
+for c in E['cover']:
+    Q = c['pops']; d = c['t1'] - c['t0']; up = c['kind'] == 'close'; fr = {}; tk = []
+    for q in Q: fr.setdefault(int(q[0] / FR), []).append(q)
+    top = max(map(len, fr.values()))
+    for f in sorted(fr):
+        q = fr[f]; m = 1 + int(round(2 * (len(q) / top) ** .7))
+        for j in range(m): a = q[int(cr_.integers(len(q)))]; tk.append((f * FR + FR * (j + .6 * cr_.random()) / m, np.clip((a[1] - 540) / 900, -.7, .7), a[2]))
+    tt_ = np.array([a[0] for a in tk])
+    for t, pan, al in tk:
+        u = (t - c['t0']) / d; cw = 10 ** (-min(1.5 * (np.sum(np.abs(tt_ - t) <= .06) - 1), 4.5) / 20)
+        x, k = grain('ALU' if al else 'CAST_L', (1 if al else -2) + (2.5 * u if up else 2.5 * (1 - u)) + 1.4 * (cr_.random() - .5)); place(x, k, t, COVER_G * cw * (.7 + .6 * cr_.random()), pan, 'voxel tick', '', None)
+    cues[:] = [q for q in cues if q['name'] != 'voxel tick']
+    cues.append(dict(t=c['t0'], end=c['t1'], name='COVER %s: %d ticks along the cutting front, %d of them aluminium' % (c['kind'], len(tk), sum(a[2] for a in tk)), gain=COVER_G, pan='block x', src='events_v3.json cover', material=B['CAST_L'].name + ', ' + B['ALU'].name + ' (recorded)'))
+    if 'seat' in c:
+        hit('CAST_L', c['seat'], .2, 0, 'COVER closed: a soft seat', 'events_v3.json cover', -4); hit('ALU_L', c['seat'], .16, 0, 'COVER closed: a soft seat (aluminium)', 'events_v3.json cover', -5); hit('RUBBER', c['seat'], .2, 0, 'COVER closed: a soft seat (gasket)', 'events_v3.json cover', -2)
+# ---------------- 8. v17: the strip-down, layer by layer (events_v3.json strip) ----------------
+# Per layer and cylinder one soft hit in the material of the part that goes (grouped by the sweep, not by piece), bolts as one ratchet click a
+# cylinder, and a thin bed of ticks, at most one a frame, while blocks are leaving. Chain and teeth as a run. Own random row, placed last.
+ST = E['strip']; sr_ = np.random.default_rng(1717); ns = 0; SG = .30
+MAIN = {'runners': [('runnerI', 'STEEL_M', .7, 0)], 'camshaft': [('camTube', 'STEEL_L', .6, 2)], 'head and valves': [('head', 'ALU_L', .9, -1)], 'cylinder block': [('liner', 'CAST_L', 1.0, -1)],
+        'pistons and rods': [('piston', 'ALU_L', .8, 2), ('rod', 'STEEL_M', .5, 1)], 'crankshaft and flywheel': [('webR', 'STEEL_M', .9, -2), ('fwDisc', 'STEEL_L', .9, -2)],
+        'timing chain': [('sprCam', 'STEEL_L', .7, 1), ('sprCrank', 'STEEL_M', .6, 1), ('guideRail', 'STEEL_S', .5, -1)]}
+EXTRA = {'head and valves': [('springI', 'SPRING', .35, 1), ('plugIns', 'CERAMIC', .4, 0)], 'pistons and rods': [('ringTop', 'STEEL_S', .4, 1)]}   # on cylinders 4 and 2 only
+BED = {'runners': 'STEEL_S', 'timing chain': 'STEEL_S', 'camshaft': 'STEEL_S', 'head and valves': 'ALU', 'cylinder block': 'CAST_L', 'pistons and rods': 'ALU', 'crankshaft and flywheel': 'STEEL_M'}
+for li, l in enumerate(ST['layers']):
+    nm = 'STRIP ' + l['name']; src = 'events_v3.json strip (shots.js STRIP)'; ps = l['pieces']; n0 = ns
+    for pid, bank, g, sm in MAIN[l['name']] + EXTRA.get(l['name'], []):
+        for p in ps:
+            if p['id'] != pid or ((pid, bank, g, sm) in EXTRA.get(l['name'], []) and p['cyl'] % 2): continue
+            hit(bank, p['t0'] + FR, SG * g, p['pan'], '%s: %s, cylinder %d' % (nm, pid, p['cyl']), src, sm + .5 * jit(pid + str(p['cyl']))); ns += 1
+    for cy in (4, 3, 2, 1):                                      # bolts turning out: one click a cylinder
+        b = [p for p in ps if p['cyl'] == cy and p['snd'] == 'RAT']
+        if b: x, k = click_take(); place(x, k, b[0]['t0'] + .5 * FR, SG * .5, b[0]['pan'], nm + ': bolts, cylinder %d' % cy, src, None, material='steel ratchet wrench (recorded)'); ns += 1
+    for r_ in l['runs']:                                         # links and teeth: one click every 1.5 frames along the run
+        m = max(3, int((r_['t'][1] - r_['t'][0]) / FR / 1.5))
+        for q in range(m):
+            x, k = chain_take(.8 * (sr_.random() - .5)) if r_['id'] == 'links' else tap_take(1.0 - 2 * q / m); pn = next((p['pan'] for p in ps if p['id'] == r_['id']), .5)
+            place(x, k, r_['t'][0] + (q + .5) * (r_['t'][1] - r_['t'][0]) / m, SG * (.5 if r_['id'] == 'links' else .3) * (.8 + .4 * sr_.random()), pn, nm + ': ' + r_['id'], src, None, material='steel chain (recorded)' if r_['id'] == 'links' else 'steel taps (recorded)'); ns += 1
+    for f in range(int(l['t0'] / FR) + 1, int(l['t1'] / FR)):     # the bed
+        a = [p for p in ps if p['t0'] <= f * FR < p['t1'] and p['size'] != 'S']
+        if not a: continue
+        p = a[int(sr_.integers(len(a)))]; x, k = grain(BED[l['name']], 2.5 * (f * FR - l['t0']) / (l['t0'] - l['t1']) + 1.4 * (sr_.random() - .5)); place(x, k, f * FR + .8 * FR * sr_.random(), SG * .8 * (.6 + .6 * sr_.random()), p['pan'], nm + ': blocks', src, B[BED[l['name']]]); ns += 1
 pk = np.abs(buf).max(); buf *= .7 / pk
 from scipy.io import wavfile
 wavfile.write(CHECK or (HERE + '/sfx_raw.wav'), SR, buf.astype(np.float32))      # no timestamped PEAK chunk, so the file is bit-identical run to run
 if not CHECK: json.dump(sorted(cues, key=lambda c: c['t']), open(HERE + '/cues_sfx.json', 'w'), indent=0)
 vis = [l for l in E['landings'] if l['cyl'] == 1]
-print('sfx cues', len(cues), '| cylinder-1 landings voiced', len(vis), 'of', len(vis), '| kit landings covered by grouped kit sounds', kit_cover,
+print('sfx cues', len(cues), '| strip-down sounds', ns, '| cylinder-1 landings voiced', len(vis), 'of', len(vis), '| kit landings covered by grouped kit sounds', kit_cover,
       '| bangs', nb, '| valve ticks', nv, '| chain teeth', nt, '| v9 bolts', len(E['bolts']), 'clicks', nbc, '(thinned', nthin, ')', 'rings', len(E['rings']), 'keepers', len(E['keepers']), 'teeth', len(E['toothBuild']), 'taps', len(TAP), '| ratchet windows', len(RATW), 'clicks', len(CLK), 'chain ticks', len(CHT), '| peak scale', round(.7 / pk, 3))
 if os.environ.get('SFX_STATS'):    # per material: spectral centroid of the first 80 ms and the time to fall 20 dB, averaged over its takes
     for nm, bk in B.items():

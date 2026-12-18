@@ -7,10 +7,11 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { involute, circle, hull, windows } from './gears.js';
 import { makeOutline } from './outline.js';
-import { makeVox, makeHL, vhash, timing } from './voxel.js';
+import { makeVox, makeHL, vhash, timing, bakeOcc } from './voxel.js';
+import { buildCover } from './cover.js';
 import { SHOTS, DUR, FR, FPS, sparkAt, OFF, BUILD, GROW, PACE, ease, HOUSING, inSection, BENCH, PLUG_SCREW, CHAIN_WRAP, CHAIN_RUN, TENS_SWING, SPRING_LOCK, CAM_RUN,
-  KITS, kitGrow, KIT_STEP, VOX, XEND, APART, SLIDES, thetaAt, thetaRun, camAt, KICKS, NB, BOLT_W, TOOTH_G, HANG, SPARK_T,
-  FW_AT, BALL_T, VO, VO_END, SUBS, LABELS, BIGS, TAGS, filmSpans } from './shots.js';
+  KITS, kitGrow, KIT_STEP, VOX, XEND, STRIP, STRIP_T, STRIP_RUN, stripWin, SLIDES, thetaAt, thetaRun, camAt, pathAt, sway, KICKS, NB, BOLT_W, TOOTH_G, HANG, SPARK_T,
+  FW_AT, BALL_T, COVER, COVER_T, coverAt, VO, VO_END, SUBS, LABELS, BIGS, TAGS, filmSpans } from './shots.js';
 
 THREE.ColorManagement.enabled = false;
 const QS = new URLSearchParams(location.search);
@@ -345,8 +346,8 @@ const parts = [];                                                  // every mesh
 const C = PAL;
 function mesh(geo, hex, o = {}) {
   geo.computeBoundingBox(); const bs = geo.boundingBox.getSize(new THREE.Vector3()), ax = bs.x >= bs.y && bs.x >= bs.z ? [1, 0, 0] : bs.y >= bs.z ? [0, 1, 0] : [0, 0, 1];
-  const mat = o.wood ? 'paint' : hex !== C.steel ? 'paint' : o.housing ? 'cast' : 'steel';   // system colours: painted; neutral: cast housing or machined steel
-  if (mat === 'cast') hex = C.cast;
+  const mat = o.mat ? o.mat : o.wood ? 'paint' : hex !== C.steel ? 'paint' : o.housing ? 'cast' : 'steel';   // system colours: painted; neutral: cast housing or machined steel
+  if (mat === 'cast' && !o.mat) hex = C.cast;                       // o.mat: the cover names its own material and colour
   const { m, nm, dm } = material(hex, { g: o.g, wood: o.wood, metal: o.wood ? 0 : undefined, seam: o.seam, cut: o.cut, inner: !o.housing && !o.stage, axis: new THREE.Vector3(...ax), mat });
   const ms = new THREE.Mesh(geo, m); ms.userData = { nm, dm, housing: !!o.housing };
   (o.parent || root).add(ms); parts.push(ms); return ms;
@@ -787,11 +788,11 @@ for (let i = 0; i < 4; i++) {
   c.vt = {};
   const VC = { I: C.intake, E: C.exhaust }, VG = { I: 'vin', E: 'vex' };   // v6c: valve train coloured by side
   for (const [k, vx, vz, rh] of VALVES) {
-    const v = mesh(valveGeo(rh), VC[k], { g: VG[k] + i }); v.position.set(x + vx, YH, vz); piece('valve' + k, i, v, { from: UP(14), size: 'M', snd: 'K-S', kit: 'head' });
-    const sp = mesh(springGeo, VC[k], { g: VG[k] + i }); sp.position.set(x + vx, YSEAT, vz); piece('spring' + k, i, sp, { from: UP(9), size: 'S', snd: 'SPR', kit: 'head', fine: .26 });
-    const rt = mesh(retGeo, VC[k], { g: VG[k] + i }); rt.position.set(x + vx, 0, vz); piece('ret' + k, i, rt, { from: UP(6), size: 'S', snd: 'SPR', kit: 'head', fine: .4 });
-    for (const s of [0, 1]) { const kp = mesh(keepGeo(s), C.steel, {}); kp.position.set(x + vx, 0, vz); piece('keep' + k + (s + 1), i, kp, { from: UP(5), size: 'S', snd: 'SNAP', kit: 'head', fine: .3 }); }
-    const bk = mesh(bucketGeo, VC[k], { g: VG[k] + i }); bk.position.set(x + vx, 0, vz); piece('bucket' + k, i, bk, { from: UP(8), size: 'S', snd: 'K-M', kit: 'head' });
+    const v = mesh(valveGeo(rh), VC[k], { g: VG[k] + i }); v.position.set(x + vx, YH, vz); piece('valve' + k, i, v, { from: UP(14), size: 'M', snd: 'K-S', kit: 'valve' });
+    const sp = mesh(springGeo, VC[k], { g: VG[k] + i }); sp.position.set(x + vx, YSEAT, vz); piece('spring' + k, i, sp, { from: UP(9), size: 'S', snd: 'SPR', kit: 'valve', fine: .26 });
+    const rt = mesh(retGeo, VC[k], { g: VG[k] + i }); rt.position.set(x + vx, 0, vz); piece('ret' + k, i, rt, { from: UP(6), size: 'S', snd: 'SPR', kit: 'valve', fine: .4 });
+    for (const s of [0, 1]) { const kp = mesh(keepGeo(s), C.steel, {}); kp.position.set(x + vx, 0, vz); piece('keep' + k + (s + 1), i, kp, { from: UP(5), size: 'S', snd: 'SNAP', kit: 'valve', fine: .3 }); }
+    const bk = mesh(bucketGeo, VC[k], { g: VG[k] + i }); bk.position.set(x + vx, 0, vz); piece('bucket' + k, i, bk, { from: UP(8), size: 'S', snd: 'K-M', kit: 'valve' });
     c.vt[k] = { v, sp, rt, bk, vx, vz };
   }
   // camshaft segment: tube and two lobes turn with the cam group; towers, caps and bolts stand on the head
@@ -867,12 +868,21 @@ for (const p of pieces) if (VOX[p.id] && inSection(p.id)) {
   p.vox = makeVox(FS, { obj: p.obj, meshes: ownMeshes(p), spec, T: timing(g, PACE.seedHold[spec.cls], spec.cls, FR), xcl: p.cut ? p.cutX() - p.obj.getWorldPosition(new THREE.Vector3()).x : Infinity }); p.vox.spec = spec;
   if (p.vox.open > .02) throw new Error(`voxel build of ${p.id}: its mesh is not closed (${(100 * p.vox.open).toFixed(0)} % of the columns); give it userData.solid`);
 }
+// v17: the strip-down reads the same builds backwards; the ring gear's band, a light piece when it is built, gets one for it
+for (const p of pieces) p.sv = p.vox || (p.id === 'ringGear' ? makeVox(FS, { obj: p.obj, meshes: ownMeshes(p), spec: { cls: 'K', cell: .9, seed: [.5, 0, .5], dir: [0, 1, 0], k: .8, n: 2, burst: 0 }, T: timing(PACE.vox.K, PACE.seedHold.K, 'K', FR) }) : null);
 for (const p of pieces) if (p.cyl === 0 && !p.vox && inSection(p.id)) {
   const ms = ownMeshes(p); p.hl = ms.map(makeHL);
   // four points on its surface, where its landing cubes come off (picked by hash, so they never change)
   p.spots = [0, 1, 2, 3].map(k => { const m = ms[k % ms.length], a = m.geometry.attributes.position, i = Math.floor(vhash([k, p.id.length, a.count], 5) * a.count); return p.obj.worldToLocal(m.localToWorld(new THREE.Vector3().fromBufferAttribute(a, i))); });
 }
 for (const m of [...rgTeeth, ...sprTeeth.sprCrank, ...sprTeeth.sprCam, ...links]) m.userData.hl = makeHL(m);
+// ───────── the cover: the closed engine (cover.js, shots.js coverAt) ─────────
+// One piece that stands outside `pieces`, so it is in no part count, come-apart, build schedule, label or event list; its meshes are in `parts`
+// (outline and shadow passes). Its voxel build is driven by coverAt(t); the pulleys turn with the crank.
+const cover = { id: 'cover', ...buildCover(mesh, group) }; cover.obj.userData.piece = cover; cover.ms = ownMeshes(cover); root.updateMatrixWorld(true);
+for (const m of cover.ms) { m.geometry.computeBoundingBox(); const s = m.geometry.boundingBox.getSize(new THREE.Vector3()); bakeOcc(m.geometry, Math.round(clamp(Math.max(s.x, s.y, s.z) / .33, 88, 176))); }   // finer than the default bake: the walls are thin for their length
+{ const g = COVER_T.open[1] - COVER_T.open[0]; cover.vox = makeVox(FS, { obj: cover.obj, meshes: cover.ms, spec: COVER, T: timing(g, 0, COVER.cls, 2 * FR) });
+  if (cover.vox.open > .02) throw new Error(`the cover: a mesh is not closed (${(100 * cover.vox.open).toFixed(0)} % of the columns)`); }
 const tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(), CUBES = 160, cubeGeo = new THREE.BoxGeometry(1, 1, 1);
 { const n = cubeGeo.attributes.normal, c = []; for (let i = 0; i < n.count; i++) c.push(...new THREE.Color(n.getZ(i) > .5 ? '#FFF0B8' : Math.abs(n.getY(i)) > .5 ? '#E9CB7E' : '#B98F48').toArray()); cubeGeo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); }
 const cubeMat = new THREE.MeshBasicMaterial({ vertexColors: true }), noShadow = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -891,8 +901,24 @@ function voxCubes(t) {
   const out = (a, r) => o.copy(right).multiplyScalar(Math.cos(a)).addScaledVector(up, Math.sin(a)).addScaledVector(back, .5 + .5 * r(5));
   // thrown off w at ta: out fast, slows, falls a little, shrinks away
   const off = (ta, r, a, px, size, reach, life) => { const u = (t - ta) / life; if (u < 0 || u >= 1) return; out(a, r); c.copy(w).addScaledVector(o, reach * (.2 + .8 * (1 - (1 - u) ** 2)) * px).addScaledVector(up, -.4 * reach * u * u * px); put(size * px * Math.min(1, (1 - u) * 2.2), r, t - ta); };
+  // the cover's cubes: the same build, read backwards while it opens (so they fly off) and forwards while it closes
+  const cv = TEST().cover ?? coverAt(t); if (cv && cv.g) { const V = cover.vox, { e, g } = cv, sp = COVER; cover.obj.localToWorld(ctr.copy(V.ctr));
+    const px = pxAt(ctr); for (let k = 0; k < sp.n; k++) { const r = j => vhash([k, j, V.cells.length], 9), cell = V.skin[Math.floor(r(0) * V.skin.length)];
+      const ta = Math.max(V.tOf(cell), .12) * g, life = Math.min((8 + 5 * r(3)) * FR, ta - .02), u = (e - ta + life) / life; if (u < 0 || u >= 1) continue;
+      cover.obj.localToWorld(w.set(cell[0] + .5, cell[1] + .5, cell[2] + .5).applyMatrix4(V.l2o)); const a = Math.atan2(w.clone().sub(ctr).dot(up), w.clone().sub(ctr).dot(right)) + (r(1) - .5) * 1.5;
+      out(a, r); c.copy(w).addScaledVector(o, (40 + 75 * r(4)) * sp.kit * px * (1 - u * u * (.35 + .65 * u))); put((9 + 6 * r(2)) * px * Math.min(1, .4 + u * 4), r, e); } }
   for (const p of pieces) {
     if (!p.obj.visible) continue;
+    if (t < p.sw[1]) {                                             // the strip-down: two a piece fly off, as the cover's do
+      if (!p.sv || t < p.sw[0] - .1) continue;
+      const V = p.sv, g = p.sw[1] - p.sw[0], e = p.sw[1] - t; p.obj.localToWorld(ctr.copy(V.ctr)); const px = pxAt(ctr);
+      for (let k = 0; k < 2; k++) {
+        const r = j => vhash([k, j, V.cells.length + p.cyl], 9), cell = V.skin[Math.floor(r(0) * V.skin.length)], ta = Math.max(V.tOf(cell), .4) * g, life = Math.min((4 + 3 * r(3)) * FR, ta - .02), u = (e - ta + life) / life; if (u < 0 || u >= 1) continue;
+        p.obj.localToWorld(w.set(cell[0] + .5, cell[1] + .5, cell[2] + .5).applyMatrix4(V.l2o)); out(Math.atan2(w.clone().sub(ctr).dot(up), w.clone().sub(ctr).dot(right)) + (r(1) - .5) * 1.5, r);
+        c.copy(w).addScaledVector(o, (26 + 40 * r(4)) * px * (1 - u * u * (.35 + .65 * u))); put((7 + 5 * r(2)) * px * Math.min(1, .3 + u * 3), r, e);
+      }
+      continue;
+    }
     if (p.vox) {
       const V = p.vox, [te, g] = growWin(p) || [1e9, 1], sp = V.spec, t0 = te - g; if (t < t0 || t > te + .6) continue;
       p.obj.localToWorld(ctr.copy(V.ctr)); const px = pxAt(ctr), kit = p.cyl > 0 ? .7 : 1;
@@ -906,19 +932,18 @@ function voxCubes(t) {
         } else off(te, r, a, px, size, (60 + 80 * r(4)) * kit, (7 + 5 * r(3)) * FR);
       }
     } else if (p.hl) {
-      const L = t >= 7.5 && lightWin(p); if (!L || t < L[1] || t > L[1] + .5) continue;
+      const L = t >= p.sw[1] && lightWin(p); if (!L || t < L[1] || t > L[1] + .5) continue;
       p.obj.localToWorld(ctr.copy(p.ctr)); const px = pxAt(ctr);
       for (let k = 0; k < 3; k++) { const r = j => vhash([k, j, p.id.charCodeAt(0) * 7 + p.id.length * 131 + p.id.charCodeAt(p.id.length - 1)], 9); p.obj.localToWorld(w.copy(p.spots[k]));
         off(L[1], r, Math.atan2(w.clone().sub(ctr).dot(up), w.clone().sub(ctr).dot(right)) + (r(1) - .5), px, 6 + 4 * r(2), 26 + 30 * r(4), (6 + 4 * r(3)) * FR); }
     }
   }
-  if (t >= 7.5) for (const [list, T, every, loc] of [...Object.entries({ ringGear: rgTeeth, ...sprTeeth }).map(([k, l]) => [l, NB.teeth[k], 4, 1]), [links, LINK_T, 5, 0]]) list.forEach((m, k) => {
+  if (t >= STRIP_T.end) for (const [list, T, every, loc] of [...Object.entries({ ringGear: rgTeeth, ...sprTeeth }).map(([k, l]) => [l, NB.teeth[k], 4, 1]), [links, LINK_T, 5, 0]]) list.forEach((m, k) => {
     if (k % every || !m.visible || t < T[k] || t > T[k] + .5) return; const r = j => vhash([k, j, every], 11);
     if (loc) { const [cx, rc] = m.userData.tc, a = m.rotation.x; m.parent.localToWorld(w.set(cx, rc * Math.cos(a), rc * Math.sin(a))); m.parent.localToWorld(ctr.set(cx, 0, 0)); } else { m.getWorldPosition(w); ctr.set(w.x, clamp(w.y, 0, YCAM), 0); }
     off(T[k], r, Math.atan2(w.clone().sub(ctr).dot(up), w.clone().sub(ctr).dot(right)) + (r(1) - .5), pxAt(w), 6 + 3 * r(2), 22 + 24 * r(4), (6 + 3 * r(3)) * FR); });
   for (; q < CUBES; q++) cubes[q].visible = false;
 }
-const LOW = /^(journal|webF|webR|cw[FR]|crankPin|cap[FN]$|cbolt|shell[UL]|rshell[UL]|rodCap|rbolt|plate|fbolt|fwDisc|ringGear|sprCrank|tens)/;
 // v9: the pieces built step by step in film time (shots.js NB): cylinder 1 only (the shot-12 kits land whole, as before)
 const BOLT_RISE = { hbolt: 1.2, cbolt: .9, rbolt: .9, fbolt: .7, kbolt: .8, rnb: .8, sprBolt: .7, tensBolt: .7 };
 for (const p of pieces) if (p.cyl === 0) {
@@ -934,10 +959,18 @@ for (const p of pieces) if (p.cut) {
   if (!h || Math.abs(h[0] - x[0]) > .06 || Math.abs(h[1] - x[1]) > .06) throw new Error(`shots.js HOUSING.${p.id} is ${h}, the geometry says ${x.map(v => v.toFixed(2))}`);
   p.gone = !inSection(p.id);
 }
-for (const p of pieces) p.flyDir = LOW.test(p.id) || p.from[1] < 0 ? -1 : 1;
-// build order rank (for the come-apart: the last piece built leaves first)
-{ const tOf = p => BUILD[p.id] ?? BUILD.plateF;                    // (a piece the section removes has no build time and is not seen coming apart)
-  const ts = pieces.map(tOf), lo = Math.min(...ts), hi = Math.max(...ts); pieces.forEach((p, k) => { p.rank = (ts[k] - lo) / (hi - lo); }); }
+// v17, the strip-down of shot 1 (shots.js STRIP): when each piece leaves, and its calm lift (a piece on another one is carried by it)
+for (const p of pieces) { p.sw = stripWin(p.id, p.cyl); p.lift = p.up ? [0, 0, 0] : STRIP[p.sw[2]].up; }
+for (const p of pieces) if (!p.gone) {
+  if (p.up && p.up.sw[1] < p.sw[1] - 1e-6) throw new Error(`strip: ${p.id} outlives ${p.up.id}, which carries it`);
+  if (p.sw[1] > STRIP_T.end) throw new Error(`strip: ${p.id} is still there at STRIP_T.end`);
+  if (p.cyl === 0 && BUILD[p.id] != null && BUILD[p.id] - (GROW[p.id] || 1.5) < p.sw[1]) throw new Error(`strip: ${p.id} is built again before it is gone`);
+}
+// how much of a piece is left: 1 until its turn, 0 when it is gone
+const leftOf = (p, t) => clamp((p.sw[1] - t) / (p.sw[1] - p.sw[0]));
+const TEETH_OFF = Object.fromEntries(STRIP.flatMap(l => Object.entries(l.teeth || {}).map(([k, w]) => [k, STRIP_RUN(l, w)]))), LINKS_OFF = STRIP.filter(l => l.links).map(l => STRIP_RUN(l, l.links))[0];
+// a run of small pieces leaving one after the other: the size of number u (0..1 along the run) at t, each 4 frames from full to a dot
+const runLeft = ([a, b], u, t) => { const s = a + u * (b - a - 4 * FR), v = clamp((t - s) / (4 * FR)); return v >= 1 ? 0 : 1 - .95 * ease(v); };
 
 // soft contact shadow on the plinth
 let shadow = null;
@@ -990,11 +1023,12 @@ function landOf(p) {
   const on = p.up && p.up.cyl === p.cyl && VOX[p.up.id] ? PACE.step : 0;                                // a small piece lands a step after the voxel-built part it sits on
   const ta = KITS[p.cyl] + KIT_STEP[p.kit] * FR + on; return { ta, fall: kitGrow(p.id), settle: PACE.bounce };
 }
-const xEndAt = t => t < 7.5 ? XI(3) : XEND[1][1] * ease((t - XEND[0][0]) / (XEND[1][0] - XEND[0][0]));   // one eased slide
+const xEndAt = t => { if (t < STRIP_T.end) return XI(3); let x = XEND[0][1]; for (let k = 0; k < XEND.length; k += 2) x += (XEND[k + 1][1] - XEND[k][1]) * ease((t - XEND[k][0]) / (XEND[k + 1][0] - XEND[k][0])); return x; };   // v16: one eased slide a kit
 function benchOff(name, t) {
-  const b = BENCH[name]; if (t < 7.5 || !b) return [0, 0, 0];
+  const b = BENCH[name]; if (t < STRIP_T.end || !b) return [0, 0, 0];
   const [m0, m1] = b.move, o = b.off;
   const h = b.over ? 1 - ease((t - b.over[0]) / (b.over[1] - b.over[0])) : 1;   // v15: the head goes over the bore first, on its own words
+  if (b.hover) { const u = t < m0 ? 1 : 1 - ease((t - m0) / (m1 - m0)), w = b.hover; if (t < m1) return o.map((v, j) => (w[j] + (v - w[j]) * h) * u); }   // v16: down to a hover point, then home
   if (t < m0) return [o[0] * h, o[1], o[2] * h];
   if (t < m1) {
     const e = ease((t - m0) / (m1 - m0)); return [o[0] * h, o[1], o[2] * h].map(v => v * (1 - e));
@@ -1008,14 +1042,10 @@ const tmpV = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.V
 // offset (world) of a piece at t, or null when it is not in the picture
 function offsetOf(p, t) {
   const L = landOf(p);
-  const building = t >= 7.5 && p.cyl === 0 && L && t >= L.ta - L.fall;
-  if (t < 7.6 && !building) {                                      // shot 1: the finished engine, then it comes apart and flies out
-    const { t0, t1, lag, fly } = APART;
-    if (t < t0) return [0, 0, 0];
-    const d0 = (1 - p.rank) * lag, e = ease((t - t0 - d0) / (t1 - t0 - lag));
-    const f = p.from.map(v => v * e * 1.4);
-    if (t >= fly[0]) { const u = (t - fly[0]) / (fly[1] - fly[0]); f[1] += p.flyDir * 260 * u * u; }
-    return f;
+  if (t < p.sw[1]) {                                               // shot 1: the finished engine, until the strip-down takes this piece
+    const v = 1 - leftOf(p, t), e = ease(v); if (!v) return [0, 0, 0];
+    if (p.spin) { const l = Math.hypot(...p.from); return p.from.map((q, j) => q / l * .8 * v + p.lift[j] * e); }   // a bolt backs out
+    return p.lift.map(q => q * e);
   }
   if (!L) return null;
   const S = p.cyl === 0 && SLIDES[p.id];
@@ -1045,16 +1075,18 @@ function customPose(p, tn) {
   return { off: [0, c.rise * (1 - e), 0], gs: grow(tn, t0 + g, g, 0), open };
 }
 // v9: gear teeth of a sweep (NB.teeth): tooth k grows over TOOTH_G about its own centre, rising 0.25 cm out of the rim into place
-function teethPose(list, T, tn, all) {
+// off: the strip-down's run over them
+function teethPose(list, T, tn, all, off) {
   list.forEach((m, k) => {
-    const sc = all ? 1 : grow(tn, T[k], TOOTH_G, 2 * FR);
+    const sc = off && tn >= off[0] ? runLeft(off, k / (list.length - 1), tn) || null : all ? 1 : grow(tn, T[k], TOOTH_G, 2 * FR);
     m.visible = sc != null; if (sc == null) return;
     const [cx, rc] = m.userData.tc, a = m.rotation.x, lift = all ? 0 : .25 * clamp((T[k] - tn) / TOOTH_G), r = (1 - sc) * rc + lift;
     m.scale.setScalar(sc); m.position.set((1 - sc) * cx, r * Math.cos(a), r * Math.sin(a));
   });
 }
+const PLINTH_IN = [STRIP_T.end - .75, STRIP_T.end + .25];
 function apply(t, sh) {                                         // t: film time (every pose runs on the one film clock)
-  const th = thetaAt(t), xEnd = xEndAt(t), phaseA = t < 7.5;
+  const th = TEST().th ?? thetaAt(t), xEnd = xEndAt(t), phaseA = t < STRIP_T.end;
   const cyls = sh.cyls;
   // shot 12's bump: the lone cylinder and its plinth hop on each of the two knocks (on "bumpy"), 3 frames up, settled by 0.2 s
   const hop = (sh.bump ? [sh.bump, sh.bump + .25] : []).reduce((h, a) => { const s = (t - a) / .2; return s >= 0 && s < 1 ? h + .35 * Math.sin(Math.PI * s) * (1 - s) : h; }, 0);
@@ -1089,16 +1121,17 @@ function apply(t, sh) {                                         // t: film time 
   const ppc = d => H / (2 * d * Math.tan(rad(11)));               // px per cm at distance d (fov 22)
   const camPos = camera.position;
   for (const p of pieces) {
-    const inShot = phaseA || p.cyl === 0 || cyls.includes(p.cyl);
-    const cp = p.cb && t >= 7.5 ? customPose(p, t) : undefined;   // v9: a step-by-step piece (a v8 fly-out piece until 7.6)
-    const off = p.gone ? null : cp !== undefined ? (cp ? cp.off : t < 7.6 ? offsetOf(p, t) : null) : inShot ? offsetOf(p, t) : null;
+    const inShot = t < p.sw[1] || p.cyl === 0 || cyls.includes(p.cyl);
+    const strip = t < p.sw[1], cp = p.cb && !strip ? customPose(p, t) : undefined;   // v9: a step-by-step piece
+    const off = p.gone ? null : cp !== undefined ? (cp ? cp.off : null) : inShot ? offsetOf(p, t) : null;
     p.obj.visible = off != null;
     p.off = off; p.obj.scale.set(1, 1, 1); p.gs = 1; p.sq = 0;
     if (p.halves) { p.halves[0].rotation.y = 0; p.halves[1].rotation.y = 0; }
     if (off == null) continue;
     if (cp) { p.gs = cp.gs; if (p.halves && cp.open) { p.halves[0].rotation.y = RING_OPEN * cp.open; p.halves[1].rotation.y = -RING_OPEN * cp.open; } }
     else {
-      const G = t >= 7.5 ? growWin(p) : null, g = G ? grow(t, ...G) : null;
+      if (strip && !p.sv) p.gs = 1 - .95 * ease(1 - leftOf(p, t));   // a light piece shrinks to a dot
+      const G = strip ? null : growWin(p), g = G ? grow(t, ...G) : null;
       if (g != null && !(p.up && !p.up.vox && growWin(p.up) && growWin(p.up)[0] === G[0])) {   // a kit piece on a parent growing with it: the parent's growth only
         p.gs = p.vox && t < G[0] ? 1 : g;                          // a voxel build has its full size from the first block on
         if (p.size === 'L' && t >= G[0] && t < G[0] + G[2]) { const v = (t - G[0]) / G[2]; p.sq = .06 * Math.sin(Math.PI * v) * (1 - v); }   // large parts squash a little on the settle
@@ -1109,7 +1142,7 @@ function apply(t, sh) {                                         // t: film time 
     p.obj.position.copy(base.add(v));
     if (cp && cp.rot != null) {                                    // v9: a bolt turning down its thread
       if (p.spinAx === 'x') p.obj.rotation.x = cp.rot; else if (p.spinAx === 'z') p.obj.rotation.z = cp.rot; else p.obj.rotation.y = cp.rot;
-    } else if (p.spin) { const L = landOf(p), r = L && !phaseA ? rad(BOLT_W * Math.max(0, L.ta + PACE.bounce - t)) : 0;   // a kit's bolts turn at the rate of every bolt (v15: not in shot 1, where they are seated)
+    } else if (p.spin) { const L = landOf(p), r = strip ? rad(BOLT_W * Math.max(0, t - p.sw[0])) : L && !phaseA ? rad(BOLT_W * Math.max(0, L.ta + PACE.bounce - t)) : 0;   // a kit's bolts turn at the rate of every bolt (v15: not in shot 1, where they are seated)
       if (p.spinAx === 'x') p.obj.rotation.x = r; else if (p.spinAx === 'z') p.obj.rotation.z = r; else p.obj.rotation.y = r; }
   }
   // kinematic pieces whose base moved: groups set above already include the kinematics (piston, rod, sprockets, front, rail)
@@ -1149,14 +1182,14 @@ function apply(t, sh) {                                         // t: film time 
   // v8: in shot 9 it is built link by link (LINK_T): each link grows in about its own centre while it slides 0.9 cm in onto the path
   const chainOn = phaseA || t >= CHAIN_WRAP[0];
   const travel = CH.travel(th), cx = xEnd + XSP;
-  let drawn = 1;                                                   // the come-apart (shot 1): share of the loop that still carries links
-  if (phaseA && t >= APART.t0) drawn = 1 - clamp((t - APART.t0) / (APART.t1 - APART.t0));
+  const off = phaseA && t >= LINKS_OFF[0];                         // the strip-down: link by link along the loop
   const building = !phaseA && t < CHAIN_WRAP[1] + LINK_ST;
   const pitchPx = CH.pitch * ppc(camPos.distanceTo(tmpV.set(cx, 17, 0)));
-  const proxy = pitchPx < 12 && chainOn && drawn >= 1 && !building;
+  const proxy = pitchPx < 12 && chainOn && !off && !building;
   links.forEach((m, k) => {
     const sk = CH.mod(k * CH.pitch + CH.sOff - travel, CH.L), st = CH.at(sk), nx = CH.at(sk + CH.pitch);
-    let vis = chainOn && !proxy && (drawn >= 1 || sk < drawn * CH.L), sc = 1, lift = 0;
+    let vis = chainOn && !proxy, sc = 1, lift = 0;
+    if (vis && off) { sc = runLeft(LINKS_OFF, 1 - sk / CH.L, t); vis = sc > 0; }
     if (vis && building) { const g = grow(t, LINK_T[k], LINK_G, LINK_ST); if (g == null) vis = false; else { sc = g; lift = .9 * clamp((LINK_T[k] - t) / LINK_G); } }
     m.visible = vis; if (!vis) return;
     const dy = nx.p[0] - st.p[0], dz = nx.p[1] - st.p[1], phi = Math.atan2(dz, dy), hp = CH.pitch / 2;
@@ -1181,8 +1214,8 @@ function apply(t, sh) {                                         // t: film time 
   }
   // ring gear teeth swap to a band under 12 px pitch; fine parts lose their outline under 12 px (distance-merge rule)
   { const d = camPos.distanceTo(fwG.getWorldPosition(tmpV)), T = NB.teeth.ringGear, bld = !phaseA && t < Math.max(...T) + TOOTH_G, sm = 1.08 * ppc(d) < 12 && !bld;
-    rgTeethG.visible = !sm; ringProxy.visible = sm; teethPose(rgTeeth, T, t, phaseA || !bld); }
-  for (const k of ['sprCrank', 'sprCam']) { const T = NB.teeth[k]; teethPose(sprTeeth[k], T, t, phaseA || t >= T[T.length - 1] + TOOTH_G); }   // v9
+    rgTeethG.visible = !sm; ringProxy.visible = sm; teethPose(rgTeeth, T, t, phaseA || !bld, phaseA && TEETH_OFF.ringGear); }
+  for (const k of ['sprCrank', 'sprCam']) { const T = NB.teeth[k]; teethPose(sprTeeth[k], T, t, phaseA || t >= T[T.length - 1] + TOOTH_G, phaseA && TEETH_OFF[k]); }   // v9
   for (const p of pieces) {
     if (!p.obj.visible || p.fine >= 99) continue;
     const merge = p.fine * ppc(camPos.distanceTo(p.obj.getWorldPosition(tmpV))) < 12;
@@ -1190,22 +1223,31 @@ function apply(t, sh) {                                         // t: film time 
   }
   // v14: the highlight. Light pieces: on from their first frame to their seat, then it fades; a merged piece keeps its line only while it is lit
   for (const p of pieces) if (p.hl) {
-    const L = t >= 7.5 && p.obj.visible ? lightWin(p) : null, hs = L && t >= L[0] ? clamp(1 - (t - L[1]) / PACE.voxFade) : 0;
+    const L = t >= p.sw[1] && p.obj.visible ? lightWin(p) : null, hs = L && t >= L[0] ? clamp(1 - (t - L[1]) / PACE.voxFade) : 0;
     if (!hs && !p.lit) continue; p.lit = hs > 0; const ms = ownMeshes(p), mg = ms[0].userData.merge; p.hl.forEach(fn => fn(hs, mg)); if (hs) ms.forEach(m => { m.userData.merge = false; });
   }
   for (const [list, T, g] of [...Object.entries({ ringGear: rgTeeth, ...sprTeeth }).map(([k, l]) => [l, NB.teeth[k], TOOTH_G]), [links, LINK_T, LINK_G]]) list.forEach((m, k) => {
-    const hs = t >= 7.5 && m.visible && t >= T[k] - g ? clamp(1 - (t - T[k]) / PACE.voxFade) : 0; m.userData.hl(hs, false); });
+    const hs = t >= STRIP_T.end && m.visible && t >= T[k] - g ? clamp(1 - (t - T[k]) / PACE.voxFade) : 0; m.userData.hl(hs, false); });
+  // the cover: gone, whole, or on its way (coverAt); its pulleys turn with the crank (th within one cycle: the same picture at both ends of the film)
+  const cv = TEST().cover ?? coverAt(t); cover.obj.visible = cv != null;
+  if (cv != null) for (const { g, ratio } of cover.spin) g.rotation.x = rad(+((((th % 720) + 720) % 720) * ratio).toFixed(6));
   // voxel builds: progress and highlight, then the final matrices
   const pxCm = H * PR / (2 * Math.tan(rad(11)));
   root.updateMatrixWorld(true);
-  for (const p of pieces) if (p.vox) {
-    const G = t >= 7.5 && p.obj.visible ? growWin(p) : null, on = G && t >= G[0] - G[1] && t < G[0] + PACE.voxFade;
+  for (const p of pieces) if (p.sv) {
+    if (t < p.sw[1]) {                                             // the strip-down: the same build backwards, its line fading up just before
+      const g = p.sw[1] - p.sw[0], e = p.sw[1] - t; if (!p.obj.visible || e > g + PACE.voxFade) { p.sv.swap(false); continue; }
+      p.sv.set(e / g, clamp(1 - (e - g) / PACE.voxFade), pxCm); p.sv.sync(); continue;
+    }
+    if (!p.vox) { p.sv.swap(false); continue; }
+    const G = p.obj.visible ? growWin(p) : null, on = G && t >= G[0] - G[1] && t < G[0] + PACE.voxFade;
     if (!on) { p.vox.swap(false); continue; }
     p.vox.set((t - G[0] + G[1]) / G[1], clamp(1 - (t - G[0]) / PACE.voxFade), pxCm); p.vox.sync();
   }
+  if (cv && cv.g) { cover.vox.set(cv.e / cv.g, clamp(1 - (cv.e - cv.g) / PACE.voxFade), pxCm); cover.vox.sync(true); } else cover.vox.swap(false);
   voxCubes(t);
   // the plinth fits the engine: from behind the flywheel to past the timing chain
-  const pe = t < 7.5 ? XI(3) * (1 - ease((t - 6.6) / .9)) : xEnd;
+  const pe = t < PLINTH_IN[1] ? XI(3) * (1 - ease((t - PLINTH_IN[0]) / (PLINTH_IN[1] - PLINTH_IN[0]))) : xEnd;   // v17: it draws in as the crank goes
   const xl = -13, xr = pe + XSP + 3.5;
   if (plinth.userData.top) { const tp = plinth.userData.top, l = plinth.userData.low;
     tp.scale.x = xr - xl; tp.position.set((xl + xr) / 2, PLINTH_TOP - PL_T1 / 2, 0); l.scale.x = xr - xl + 3; l.position.set((xl + xr) / 2, PLINTH_TOP - PL_T1 - PL_T2 / 2, 0); }
@@ -1218,7 +1260,7 @@ function apply(t, sh) {                                         // t: film time 
   const charge = sh.charge ? sh.charge(th, t) : null, spark = sh.spark === 'auto' ? sparkAt(th) : sh.spark ? sh.spark(th, t) : -1;
   for (const c of cyl) {
     const i = c.i, x = XI(i);
-    const ready = phaseA ? t < APART.t0 : i === 0 ? t >= BALL_T - .1 : byId.head[i].off && Math.abs(byId.head[i].off[1]) < .5 && byId.piston[i].off && Math.abs(byId.piston[i].off[1]) < .5;
+    const ready = phaseA ? t < STRIP_T.rest : i === 0 ? t >= BALL_T - .1 : byId.head[i].off && Math.abs(byId.head[i].off[1]) < .5 && byId.piston[i].off && Math.abs(byId.piston[i].off[1]) < .5;
     const mode = ready && charge ? charge[i] : null;
     const crown = P.yp[i] + 3.22, ceil = YH - .15;
     c.balls.forEach((m, b) => {
@@ -1233,7 +1275,8 @@ function apply(t, sh) {                                         // t: film time 
         else if (mode.kind === 'out') { kind = 'gas'; py = crown + .5 + r3 * Math.max(.2, ceil - crown - .9); }
         m.position.set(x + rr * Math.cos(an), py, rr * Math.sin(an));
       }
-      m.visible = vis && cyls.includes(i); if (vis) m.material = ballMat[kind];
+      const burnt = phaseA ? clamp((STRIP_T.rest - .03 - .4 * seeded(i, b, 4) - t) / (4 * FR)) : 1;   // v17: the charge dies out, ball by ball, as the crank runs down
+      m.scale.setScalar(burnt || 1); m.visible = vis && burnt > 0 && cyls.includes(i); if (vis) m.material = ballMat[kind];
     });
     c.tip.visible = spark === i && byId.plugStrap[i].obj.visible && cyls.includes(i);
     if (c.tip.visible) c.tip.position.set(c.head.position.x, Y_GAP + c.plug.position.y + c.head.position.y, c.head.position.z);
@@ -1336,7 +1379,7 @@ function drawText(sh, t, P) {
     d.style.left = (b.right ? b.x - d.offsetWidth : b.x) + 'px';
     const s = pop(t, sp[0]); if (s !== 1) d.style.transform = `scale(${s})`;
   }
-  const cue = SUBS.find(c => t >= c.t0 && t < c.t1);
+  const ts = t >= DUR ? t - DUR : t, cue = SUBS.find(c => ts >= c.t0 && ts < c.t1);
   if (cue) el('sub', cue.text.split('\n').map(l => `<span>${l}</span>`).join('<br>'), { top: '1118px' });
 }
 
@@ -1376,7 +1419,8 @@ function setCam(c, d) {
   camera.setViewOffset(W, H, 0, H / 2 - TARGET_ROW, W, H); camera.updateProjectionMatrix();
   lightView.value.copy(LIGHT).transformDirection(camera.matrixWorldInverse);
 }
-function camFor(t) { const c = camAt(t); setCam(c, c.d); }
+const TEST = () => window.TEST || {};                                  // checks only (render/cover_check.mjs): { az, el } added to the camera, th: crank angle, cover: 1 = whole. Empty in the film.
+function camFor(t) { const c = camAt(t), T = TEST(); if (T.sway) { const p = pathAt(t), s = sway(t); c.az = p.az + s.amp * T.sway; c.el = p.el; } if (T.az) c.az += T.az; if (T.el) c.el += T.el; setCam(c, c.d); }
 // look C: heavier lines (depth offset 3.6, normal offset 2.6 render px at PR 2, about 1.8 px at 1080)
 const post = LK.paint ? makeOutline(renderer, scene, camera, W * PR, H * PR, C.ground, parts, 3.6, 2.6, LK.ao, 1.8, 1)
   : makeOutline(renderer, scene, camera, W * PR, H * PR, C.ground, parts, undefined, undefined, LK.ao, 1.8);
@@ -1415,9 +1459,20 @@ window.render = t => {
   const sh = shotAt(t);
   camFor(t);                                                       // the camera first: the distance-merge rule reads it
   const P = apply(t, sh); lastP = P;
+  const hid = window.COVERSOLO ? parts.filter(m => m.visible && !cover.ms.includes(m) && !fwG.getObjectById(m.id) && !plinth.getObjectById(m.id)) : [];   // check only
+  for (const m of hid) m.visible = false;
   drawText(sh, t, P); renderShadows(); post.render();
+  for (const m of hid) m.visible = true;
 };
 window.DUR = DUR;
+// v17, the strip-down for the sound: per layer its span and every piece that leaves: when, how long, its material family, its screen x, and
+// the runs of links and teeth
+function stripEvents() {
+  const r = v => +v.toFixed(4), w = new THREE.Vector3(), at = (t, v) => { camFor(t); return +((scr(v)[0] - 540) / 900).toFixed(2); };
+  return { ...STRIP_T, layers: STRIP.map((l, k) => { const ps = pieces.filter(p => !p.gone && p.sw[2] === k), runs = [...Object.entries(l.teeth || {}), ...(l.links ? [['links', l.links]] : [])].map(([id, q]) => ({ id, t: STRIP_RUN(l, q), n: id === 'links' ? 80 : NB.teeth[id].length }));
+    const out = ps.map(p => { window.render(p.sw[0] - .01); p.obj.localToWorld(w.copy(p.ctr)); return { id: p.id, cyl: p.cyl + 1, size: p.size, snd: p.snd, t0: r(p.sw[0]), t1: r(p.sw[1]), pan: at(p.sw[0], w.toArray()) }; }).sort((a, b) => a.t0 - b.t0 || a.cyl - b.cyl);
+    return { name: l.name, t0: r(Math.min(...out.map(p => p.t0), ...runs.map(q => q.t[0]))), t1: r(Math.max(...out.map(p => p.t1), ...runs.map(q => q.t[1]))), pieces: out, runs }; }) };
+}
 
 // ───────── events for the sound (audio/events_v3.json): every grow-in and landing, cut, sub hit and kick, with a screen x for the pan ─────────
 window.EVENTS = () => {
@@ -1431,7 +1486,7 @@ window.EVENTS = () => {
   };
   const posAt = (tn, obj) => { window.render(tn); return obj.getWorldPosition(new THREE.Vector3()).toArray(); };
   const out = { fps: FPS, dur: DUR, loop: true, source: 'engine.js window.EVENTS() from shots.js BUILD / KITS / BENCH / CAM10 / NB / VO (SCRIPT.md v15)', shots: SHOTS.map(s => [s.id, s.t0, s.t1]), landings: [], cuts: [], whips: [], impacts: [], kicks: [], chain: {}, plug: {}, springs: [],
-    xEnd: XEND, apart: APART, ballT: BALL_T, pace: PACE };
+    xEnd: XEND, strip: stripEvents(), ballT: BALL_T, pace: PACE };
   for (const l of landings) { const w = worldOf(l, l.t), x = xAt(l.t, w), r = v => +v.toFixed(4);
     out.landings.push({ t: r(l.t), part: l.id, cyl: l.cyl + 1, size: l.size, snd: l.snd, ...(l.grow ? { grow: l.grow.map(r) } : {}), ...(l.move ? { move: l.move.map(r) } : {}), x, pan: pan(x) }); }
   out.landings.sort((a, b) => a.t - b.t);
@@ -1470,8 +1525,8 @@ window.EVENTS = () => {
     const th = thetaAt(t), sk = CH.mod(k * CH.pitch + CH.sOff - CH.travel(th), CH.L), st = CH.at(sk + CH.pitch / 2);
     return { t: +t.toFixed(4), link: k, outer: k % 2 === 1, pan: pan(xAt(t, [xEndAt(t) + XSP, st.p[0], st.p[1]])) };
   });
-  const inPic = (i, t, sh) => t < 7.5 || (sh.cyls.includes(i) && (i === 0 || t >= KITS[i] + KIT_STEP.head * FR));
-  const camInAt = (i, t) => t < 7.5 || (i === 0 ? t >= CAM_RUN : t >= KITS[i] + KIT_STEP.cam * FR);
+  const inPic = (i, t, sh) => t < STRIP_T.rest || (sh.cyls.includes(i) && (i === 0 || t >= KITS[i] + KIT_STEP.head * FR));
+  const camInAt = (i, t) => t < STRIP_T.end || (i === 0 ? t >= CAM_RUN : t >= KITS[i] + KIT_STEP.cam * FR);
   const tops = (a, b) => { const o = []; for (let t = a; t < b; t += DT) if (Math.floor(thetaRun(t) / 360 + 1e-6) > Math.floor(thetaRun(t - DT) / 360 + 1e-6)) o.push(+t.toFixed(4)); return o; };   // the piston passes the top
   out.pumpTops = tops(SPARK_T, BENCH.crank.move[0]);
   out.softBangs = tops(BENCH.crank.move[1], SHOTS[5].t0);                                              // shot 5: the crank passes top centre (the bang that stalls, the turns the flywheel carries)
@@ -1479,16 +1534,16 @@ window.EVENTS = () => {
   let prevSpark = -1, prevOpen = {}, prevTooth = Math.floor(thetaAt(0) / 22.5);
   for (let k = 0; k < DUR / DT - 1e-6; k++) {                       // t = DUR is frame 0 again
     const t = k * DT, sh = shotAt(t), th = thetaAt(t), tn = +t.toFixed(4);
-    const sp = t >= APART.t0 && t < 7.5 ? -1 : sh.spark === 'auto' ? sparkAt(th) : sh.spark ? sh.spark(th, t) : -1;
+    const sp = t >= STRIP_T.rest && t < STRIP_T.end ? -1 : sh.spark === 'auto' ? sparkAt(th) : sh.spark ? sh.spark(th, t) : -1;
     if (sp >= 0 && sp !== prevSpark && inPic(sp, t, sh)) out.bangs.push({ t: tn, cyl: sp + 1, shot: sh.id });
     prevSpark = sp;
     for (let i = 0; i < 4; i++) for (const [kk, off] of [['in', -45], ['ex', 45]]) {
       const ang = rad(th / 2 - OFF[i] / 2 + off), lift = camInAt(i, t) ? Math.max(0, (YCAM - R0) - (YCAM + lobeLow(ang))) : 0, open = lift > .02, key = i + kk;
-      if (prevOpen[key] != null && open !== prevOpen[key] && inPic(i, t, sh) && !(t >= APART.t0 && t < 7.5)) out.valves.push({ t: tn, cyl: i + 1, kind: kk, open, shot: sh.id });
+      if (prevOpen[key] != null && open !== prevOpen[key] && inPic(i, t, sh) && !(t >= STRIP_T.rest && t < CAM_RUN)) out.valves.push({ t: tn, cyl: i + 1, kind: kk, open, shot: sh.id });
       prevOpen[key] = open;
     }
     const tooth = Math.floor(th / 22.5);
-    const chainOn = t < APART.t0 || t >= CHAIN_WRAP[1];
+    const chainOn = t < STRIP_T.rest || t >= CHAIN_WRAP[1];
     if (tooth !== prevTooth && chainOn) out.teeth.push(tn);
     prevTooth = tooth;
   }
@@ -1593,7 +1648,7 @@ window.POSE = tn => {
   const out = { th: thetaRun(tn), P: {}, B: {}, links: links.map(m => m.visible ? m.scale.x : 0), teeth: { ringGear: rgTeeth, sprCrank: sprTeeth.sprCrank, sprCam: sprTeeth.sprCam } };
   for (const k in out.teeth) out.teeth[k] = out.teeth[k].map(m => seen(m) ? m.scale.x : 0);
   for (const p of pieces) { if (!seen(p.obj) || !p.off) continue; const c = p.obj.localToWorld(p.ctr.clone()).toArray();
-    const G = p.vox && tn >= 7.5 ? growWin(p) : null, u = G ? (tn - G[0] + G[1]) / G[1] : 2;   // vx: a voxel build's progress while it runs
+    const G = p.vox && tn >= p.sw[1] ? growWin(p) : null, u = G ? (tn - G[0] + G[1]) / G[1] : 2;   // vx: a voxel build's progress while it runs
     out.P[p.id + (p.cyl ? '@' + (p.cyl + 1) : '')] = { gs: p.gs, vx: u < 1 ? u : null, off: p.off, rot: p.spin ? p.obj.rotation[p.spinAx || 'y'] : 0, c, s: at(c), open: p.halves ? p.halves[0].rotation.y : 0 }; }
   for (const [k, id] of [['piston', 'piston'], ['head', 'head'], ['crank', 'webF'], ['flywheel', 'fwDisc'], ['cam', 'camTube']]) { const q = byId[id][0]; if (!seen(q.obj)) continue;
     const c = q.obj.localToWorld(q.ctr.clone()).toArray(); out.B[k] = { off: bo[k], c, s: at(c), s0: at(c.map((v, j) => v - bo[k][j])) }; }
@@ -1676,3 +1731,10 @@ window.BANDS = t => {
 document.fonts.load('32px Silkscreen').then(() => document.fonts.load('700 32px Silkscreen')).then(() => document.fonts.load('800 50px Inter')).then(() => document.fonts.ready).then(() => {
   window.READY = true;
 });
+// ───────── cover tools (never called by render(t)) ─────────
+// COVERBOX(cam): the closed engine's box on screen from a camera. COVERPOPS: its blocks in the order the front passes them, for the sound: [film second, screen x, 1 = aluminium (head and cam cover, over the deck at y 22) or 0 = cast iron (block)].
+window.COVERBOX = cm => { setCam(cm, cm.d); const b = [1e9, 1e9, -1e9, -1e9], v = new THREE.Vector3(); root.updateMatrixWorld(true);
+  for (const m of [...cover.ms, fwDisc, ...rgTeeth]) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const [x, y] = scr(m.localToWorld(v.fromBufferAttribute(a, i)).toArray()); b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } } return b.map(Math.round); };
+window.COVERPOPS = (span, open) => { const V = cover.vox, g = span[1] - span[0], w = new THREE.Vector3(), o = []; for (const c of V.cells) { const k = V.tOf(c) * g, t = open ? span[1] - k : span[0] + k;
+  w.set(c[0] + .5, c[1] + .5, c[2] + .5).applyMatrix4(V.l2o); camFor(t); cover.obj.localToWorld(w); o.push([+t.toFixed(4), Math.round(scr(w.toArray())[0]), w.y > 22 ? 1 : 0]); } return o.sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
+// window.COVERSOLO = 1: render() leaves out every section piece but the flywheel; a frame that comes out the same as without it has nothing poking through.

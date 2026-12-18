@@ -1,4 +1,4 @@
-// Determinism check (run from the library root): node films/dark-cel-mechanism-test/render/determinism.mjs
+// Determinism check (run from the library root): node films/engine-four-stroke/render/determinism.mjs
 // 24 frames drawn in film order in one page and in a shuffled order in a fresh page must be the same picture, byte for byte.
 import path from 'path'; import crypto from 'crypto'; import { fileURLToPath } from 'url';
 import { openDemo, closeServer } from '../../../core/render/page.mjs';

@@ -1,5 +1,5 @@
 """Delivery file of the looping film (run from the library root with .venv/bin/python):
-  films/dark-cel-mechanism-test/render/mux_loop.py <video.mp4> <out.mp4> [--audio-only]     (--audio-only: keep the picture of <out.mp4>, replace its sound)
+  films/engine-four-stroke/render/mux_loop.py <video.mp4> <out.mp4> [--audio-only]     (--audio-only: keep the picture of <out.mp4>, replace its sound)
 The picture is encoded as core/render/mux.sh does it (grain 2, x264 slow, crf 19) and the sound as it does (AAC 256 kb/s). Its loudnorm and limiter are left
 out: they start from rest, which would be heard at the seam; audio/gen_mix.py masters the film as a ring instead.
 AAC needs one packet before the first sound (its encoder delay). Here the encoder runs round the ring, so that packet holds the end of the film, not silence, and

@@ -25,7 +25,7 @@ export const VOX_GLSL = `
   }
   float vT(ivec3 c){                                         // when block c comes in (0 .. uT.y)
     vec3 p = vec3(c) + .5 - uSeed; float r = length(p);
-    if (r < 1.2) return r < .5 ? 0. : uT.x * (.25 + .5 * vhash(c, 1));      // the seed and the blocks on its faces
+    if (r < 1.2 && uOrd.y < 1.5) return r < .5 ? 0. : uT.x * (.25 + .5 * vhash(c, 1));      // the seed and the blocks on its faces
     float m = clamp(((1. - uOrd.y) * r * uOrd.x + uOrd.y * dot(p, uDir) * uOrd.x - uOrd.z) * uOrd.w, 0., 1.);
     return uT.x + (m * (1. - uT.w) + vhash(c, 1) * uT.w * smoothstep(0., .12, m)) * (uT.y - uT.x);
   }
@@ -168,6 +168,7 @@ export function vhash(c, k) {
 }
 
 // ───────── one build: makeVox({ obj, meshes, spec, T, xcl }) ─────────
+// spec.k = 2 with dir [0, 0, 0]: the order runs inward, the block at the seed comes last (the cover: played backwards, the cut starts there).
 // spec: shots.js VOX; T: timing(); xcl: x of the section plane in obj's own space (blocks beyond it are never seeded or counted)
 export function makeVox(FS, { obj, meshes, spec, T, xcl = Infinity }) {
   const inv = obj.matrixWorld.clone().invert(), box = new THREE.Box3(), C = spec.cell;
@@ -187,7 +188,7 @@ export function makeVox(FS, { obj, meshes, spec, T, xcl = Infinity }) {
   const seed = cells.reduce((b, c) => dd(c) < dd(b) ? c : b).map(q => q + .5), dir = new THREE.Vector3(...(spec.dir || [0, 1, 0])).normalize(), K = spec.k ?? .5;
   const iL = 1 / Math.hypot(...dim), raw = c => { const p = c.map((q, i) => q + .5 - seed[i]); return ((1 - K) * Math.hypot(...p) + K * (p[0] * dir.x + p[1] * dir.y + p[2] * dir.z)) * iL; };
   const ms = cells.map(raw), m0 = Math.min(...ms), m1 = Math.max(...ms, m0 + 1e-3);
-  const tOf = c => { const r = Math.hypot(...c.map((q, i) => q + .5 - seed[i])); if (r < 1.2) return r < .5 ? 0 : T[0] * (.25 + .5 * vhash(c, 1));
+  const tOf = c => { const r = Math.hypot(...c.map((q, i) => q + .5 - seed[i])); if (r < 1.2 && K < 1.5) return r < .5 ? 0 : T[0] * (.25 + .5 * vhash(c, 1));
     const m = Math.min(1, Math.max(0, (raw(c) - m0) / (m1 - m0))), e = Math.min(1, m / .12); return T[0] + (m * (1 - T[3]) + vhash(c, 1) * T[3] * e * e * (3 - 2 * e)) * (T[1] - T[0]); };
   const has = new Set(fill.keys()), skin = cells.filter(([x, y, z]) => [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].some(([a, b, c]) => !has.has([x + a, y + b, z + c].join())));
   const ctr = new THREE.Vector3(); skin.forEach(c => ctr.add(v.set(c[0] + .5, c[1] + .5, c[2] + .5))); ctr.divideScalar(skin.length).applyMatrix4(l2o);
@@ -197,6 +198,7 @@ export function makeVox(FS, { obj, meshes, spec, T, xcl = Infinity }) {
   for (const L of list) {
     const { m, rel, occ } = L, u0 = m.material.uniforms, l2m = rel.clone().invert().multiply(l2o);
     const l2t = new THREE.Matrix4().makeScale(1 / (occ.n[0] * occ.vx), 1 / (occ.n[1] * occ.vx), 1 / (occ.n[2] * occ.vx)).multiply(new THREE.Matrix4().makeTranslation(-occ.o[0], -occ.o[1], -occ.o[2])).multiply(l2m);
+    L.m2t = new THREE.Matrix4().makeScale(1 / (occ.n[0] * occ.vx), 1 / (occ.n[1] * occ.vx), 1 / (occ.n[2] * occ.vx)).multiply(new THREE.Matrix4().makeTranslation(-occ.o[0], -occ.o[1], -occ.o[2]));
     const u = { ...u0, ...S, uOcc: { value: occ.tex }, uOpen: { value: m.geometry.userData.solid ? 1 : 0 }, uTex: { value: l2t }, uW2L: { value: new THREE.Matrix4() } };
     const mk = fs => new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS2, fragmentShader: fs, side: THREE.DoubleSide });
     L.u = u; L.on = { m: mk(cfs), nm: mk(NFS), dm: mk(DFS) }; L.off = { m: m.material, nm: m.userData.nm, dm: m.userData.dm };
@@ -207,7 +209,8 @@ export function makeVox(FS, { obj, meshes, spec, T, xcl = Infinity }) {
     // u: build progress (> 1: done), hs: the silhouette highlight 0..1, pxCm: render px per cm at distance 1
     set(u, hs, pxCm) { swap(true); S.uU.value = u; S.uHs.value = hs; S.uPx.value = pxCm * C; S.uVox.value = u >= 1.5 ? 0 : 1; },
     // after the pose is final
-    sync() { S.uLatInv.value.multiplyMatrices(obj.matrixWorld, l2o); S.uLat.value.copy(S.uLatInv.value).invert(); for (const L of list) L.u.uW2L.value.copy(L.m.matrixWorld).invert(); } };
+    // live: meshes that turn inside the group (the cover's pulleys) read their occupancy where they stand now; the blocks keep their lattice
+    sync(live) { S.uLatInv.value.multiplyMatrices(obj.matrixWorld, l2o); S.uLat.value.copy(S.uLatInv.value).invert(); for (const L of list) { L.u.uW2L.value.copy(L.m.matrixWorld).invert(); if (live) L.u.uTex.value.copy(L.m2t).multiply(L.u.uW2L.value).multiply(S.uLatInv.value); } } };
 }
 
 // the highlight alone (the light version, for bolts, links, teeth, thin shells): the real mesh, silhouette line only. merged: the piece is under

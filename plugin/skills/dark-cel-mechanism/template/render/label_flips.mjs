@@ -1,4 +1,4 @@
-// Labels that jump while they are up (run from the library root): node films/dark-cel-mechanism-test/render/label_flips.mjs
+// Labels that jump while they are up (run from the library root): node films/engine-four-stroke/render/label_flips.mjs
 // Draws every film frame and lists each label whose box moves more than 120 px from one frame to the next.
 import path from 'path'; import { fileURLToPath } from 'url';
 import { openDemo, closeServer } from '../../../core/render/page.mjs';

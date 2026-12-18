@@ -126,3 +126,24 @@ Source film: `films/dslr-camera`, 2026-12-18.
 - **Cause:** `audio/gen_mix.py` balanced the effects only by their average over the speech (10.6 dB under the voice). Single landings still came out up to 11.5 dB **over** it: mirror box, magnet, circuit board, front plate, the mirror clack.
 - **Change:** a hit guard after the balance holds each effect at least 6 dB under the voice around it. It acts on 9 % of the film; quiet ticks keep their balance. Also in `template/audio/gen_mix.py`.
 - **Status:** user: "good enough" (2026-12-18); kept.
+
+## Whole object and slow sway: DSLR test
+
+Test: `films/dslr-camera-reveal-test`, 2026-12-18. From the user's review of the engine, DSLR and elevator films. It applies to every film.
+
+- **User:** camera movement works, but the angle should play slowly left and right, also while parts are being assembled, without touching the pace of voice or animation, which is perfect. The start and the end should show the object complete, not cut in half; then a reveal like many small cuts opens it for the details.
+- **Cause:** the rules asked for a drift in one direction (3–4° a hold in the DSLR film) and an opening on the section, and forbade a closing reveal.
+- **Change:** whole object at both ends, with an opening and a closing cut in small blocks; a sway over the whole camera path.
+- **Sway rounds:** ±6° over 10.75 s read as one-way in a 9.5 s clip. Of ±10° in 10.75 s (A), ±6° in 7.2 s (B) and ±10° in 7.2 s (C), the user chose **A**.
+- **Film:** `films/dslr-camera/dslr-camera-v3.mp4`, full length with sound for both cuts. The sway is smaller at 40–52 s (4–6°), where the finder would hide the release button.
+- **Status:** approved by the user (2026-12-18), to be used for every film. Code and settings in `template/whole-object/`; the v15 template itself is unchanged except `voxel.js`, which can now run a cut from its seed.
+
+## Engine film, v17: the object comes apart in layers
+
+Source film: `films/engine-four-stroke`, 2026-12-18. v16 rebuilt the v15 film with the whole object and the slow sway, on the same narration.
+
+- **User (on v16):** the dismantling at the start should be tidier; everything suddenly disappears at once. It looks better when the parts go away like a reveal of the engine's insides.
+- **Cause:** `APART` in `shots.js` started all parts within 0.25 s and threw them out of frame in 0.4 s (`offsetOf` in `engine.js`), while the camera was already close. The v15 template had the same code.
+- **Change:** seven overlapping layers from outside to inside over 4.96-8.08 s, each a reverse voxel build sweeping along the engine; the camera stays wide until 5.70 s.
+- **Cost:** the glide to the first bench now ends at 9.50 s, so the first cylinder is built while the camera still moves.
+- **Status:** approved by the user (2026-12-18), to be reused for the next films. `template/` is now the v17 source, with the cover, the sway and the strip-down wired in.

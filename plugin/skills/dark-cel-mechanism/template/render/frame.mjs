@@ -1,6 +1,6 @@
 // Camera solver and checks for v5 (run from the library root):
 // (v15: the solver that wrote the first HOLDS is gone, it only knew the old 80 s clock: render/frame.v14.mjs)
-//   node films/dark-cel-mechanism-test/render/frame.mjs --check [out.txt]   framing, landing and camera speed report of the film camera
+//   node films/engine-four-stroke/render/frame.mjs --check [out.txt]   framing, landing and camera speed report of the film camera
 // SCRIPT.md v5 Production Setup, "Camera": one hold per SUBJECT (SEGS), the part the narration and the assembly are on at that
 // moment, not the shot's whole sub-assembly. Each subject is framed close: its pooled points (every 1/6 s of its pool window,
 // landed parts only) are fitted so the subject spans FRAC of the frame width (0.84; the height may use up to HCAP of the frame),
@@ -89,24 +89,19 @@ if (args.includes('--check')) {
   L.push(line('inside holds (all)', inHold));
   for (let k = 0; k < GLIDES10.length; k++) { const [a, b] = GLIDES10[k], rs = rows.filter(r => r.t >= a - .05 && r.t <= b + .05); const signs = new Set(rows.filter(r => r.t > a + .05 && r.t < b - .05 && r.dd > .03).map(r => r.sd));
     L.push(line(`glide ${a.toFixed(2)}-${b.toFixed(2)} (${(b - a).toFixed(1)} s)`, rs) + (signs.size > 1 ? '  ZOOM REVERSES' : '')); }
-  const v4 = await import('../shots.v4.js');
-  const rows4 = await speeds(v4.camAt, 80 * FPS);
-  L.push('', line('v4 whole film', rows4), line('v4 inside holds', rows4.filter(r => !v4.GLIDES.some(([a, b], k) => { const tb = v4.HOLDS[k][1]; return r.t >= tb - a - .05 && r.t <= tb + b + .05; }))));
-  const over = (rs, k, v) => rs.filter(r => r[k] > v).length;
-  L.push(`frames with d change > 2 %: v4 ${over(rows4, 'dd', 2)}, v5 ${over(rows, 'dd', 2)}; > 1 %: v4 ${over(rows4, 'dd', 1)}, v5 ${over(rows, 'dd', 1)}; az > 1 deg/frame: v4 ${over(rows4, 'daz', 1)}, v5 ${over(rows, 'daz', 1)}; per second: max d change v4 ${(mx(rows4, 'dd').dd * 24).toFixed(1)} %, v5 ${(mx(rows, 'dd').dd * 24).toFixed(1)} %`);
+  const over = (k, v) => rows.filter(r => r[k] > v).length;
+  L.push('', `frames with d change > 2 %: ${over('dd', 2)}; az > 0.25 deg/frame: ${over('daz', .25)}`);
   // per second: the largest d change inside any 1 s window, v5 (zoom share a second)
   let w1 = 0, w1t = 0; for (let f = 0; f + 24 < N; f++) { const r = Math.abs(Math.log(camAt((f + 24) / FPS).d / camAt(f / FPS).d)) * 100; if (r > w1) { w1 = r; w1t = f / FPS; } }
   L.push(`largest d change over any 1 s window (v5): ${w1.toFixed(1)} % at ${w1t.toFixed(2)} s`);
   // subjects: how much of the frame width each spans with the film camera, sampled every 0.5 s of its hold
   L.push('', 'Subject width in the frame (share of 1080 px) and centre row, samples every 0.25 s inside each hold (glide ends to glide starts):');
-  // v10: one subject per CAM10 hold: a v5 hold keeps its SEGS spec, a v10 close hold names the pieces it builds
-  const V10 = { 'v10 piston rings': ['ringOil', 'railLo', 'railUp', 'ringMid', 'ringTop'], 'v10 head bolts': HB, 'v10 crankshaft built up': CRANK.concat(['cwF', 'cwR']),
-    'v10 main shells, caps, cap bolts': ['shellUF', 'shellUN', 'shellLF', 'shellLN', ...CAPS], 'v10 rod shells, rod cap, rod bolts': ['rshellU', 'rshellL', 'rodCap', 'rbolt1', 'rbolt2'],
-    'v10 ring gear': ['ringGear', 'fwDisc'], 'v10 flywheel bolts': FB, '5 flywheel on the flange, turning': ['fwDisc', 'ringGear'], '2 block': [...PLATES, 'liner', ...R, 'piston'],
-    '7 both valve trains': [...VTN('I'), ...VTN('E')], 'v10 exhaust spring': ['springE', 'retE'], 'v10 exhaust keepers': ['keepE1', 'keepE2', 'retE'], 'v10 cam caps and bolts': ['kbolt1', 'kbolt2', 'camCapF'],
-    'v10 cam sprocket teeth and bolt': ['sprCam', 'sprBolt'], 'v10 crank sprocket teeth': ['sprCrank'] };
-  const subjects = CAM10.map(h => ({ s: { sh: '', name: h.name, spec: V10[h.name] || h.name === '14 into frame 0' && ['ALL'] || (SEGS.find(g => h.name === `${g.sh} ${g.name}`.replace(/, /g, ',  '))).spec }, t0: h.t0, t1: Math.min(h.t1, DUR - .1) }));
-  for (const { s, t0, t1 } of subjects) {
+  // one subject per CAM10 hold (v16: hold 1 and its copy at the end are the whole closed engine, measured on its cover; the other holds name what they build)
+  const SPEC = [null, ['ALL'], [...PLATES, 'liner', ...R, ...PR], ['head', 'plugBody', 'plugIns', 'plugStrap', 'gasket', ...HB], ['piston', 'rod', 'pin', ...CRANK, ...CAPS, 'rodCap', 'rbolt1', 'rbolt2'], ['fwDisc', 'ringGear'],
+    ['head', 'piston', 'ring4', 'ring3', 'plugBody'], [...VTN('I'), ...VTN('E')], ['towerF', 'camTube', 'lobeI', 'lobeE', 'camCapF'], ['sprCrank', 'sprCam', 'guideRail', 'tensioner'], ['ALL'], ['ALL'], null];
+  const subjects = CAM10.map((h, k) => ({ s: { sh: '', name: h.name, spec: SPEC[k] }, t0: h.t0, t1: Math.min(h.t1, DUR - .1) }));
+  for (const t of [0, 1.4, DUR - .2]) { const b = await page.evaluate(c => window.COVERBOX(c), camAt(t)); L.push(`  closed engine at ${t.toFixed(2)}: width ${((b[2] - b[0]) / W * 100).toFixed(0)} %  height ${((b[3] - b[1]) / H * 100).toFixed(0)} %  box ${b.map(Math.round)}`); }
+  for (const { s, t0, t1 } of subjects) { if (!s.spec) continue;
     const ws = [], cs = [], hs = [];
     for (let t = t0 + .05; t <= t1 + 1e-6; t += .25) { const p = await subj(+Math.min(t, DUR - .05).toFixed(3), s.spec); if (!p.length) continue; const b = bbox(camAt(t), p); ws.push((b[2] - b[0]) / W); hs.push((b[3] - b[1]) / H); cs.push((b[1] + b[3]) / 2); }
     if (!ws.length) { L.push(`  shot ${s.sh} ${s.name}: no points`); continue; }
