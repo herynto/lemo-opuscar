@@ -55,7 +55,18 @@ Write `TREATMENT.md` before drawing anything, and before you open the style's `D
 
 ### 4b. The script
 
-Every film gets a shot-by-shot `SCRIPT.md`, written with the `lemo-script` skill (or the user's own script, checked by it). Its timecodes sit on the cue map's grid and are the one place where each cut, key action and subtitle is timed. The user's approval is mandatory before the look frames, unlike the storyboard. Any later change goes back into the script first: narration, on-screen text, facts or structure need the user's approval again (a new `Approved:` date), while timing-only nudges keep it and are listed at delivery (§11).
+Every film gets a shot-by-shot `SCRIPT.md`, written with the `lemo-script` skill (or the user's own script, checked by it). Its timecodes sit on the cue map's grid and are the one place where each cut, key action and subtitle is timed. The user's approval is mandatory before the storyboard. Any later change goes back into the script first: narration, on-screen text, facts or structure need the user's approval again (a new `Approved:` date), while timing-only nudges keep it and are listed at delivery (§11).
+
+### 4c. The storyboard
+
+Every film gets one, after the script is approved and before the final recording and any look frame or page. It lets the user judge where things sit (position, size, framing, camera, labels, subtitles) while a change still costs a few numbers.
+
+1. Write `storyboard/storyboard.json` in the project folder (format: `core/README.md`, "Storyboard"). At least one frame per shot of `SCRIPT.md`; a shot whose framing changes much gets a start and an end frame (`7a`, `7b`). Parts are plain boxes and cylinders at their planned size and place, seen through the planned camera; a flat style uses rectangles and ellipses in frame pixels. Mark only what the shot is about as `main`. Show each shot at its fullest moment, with the labels and the subtitle on screen then.
+2. Draw it: `node core/storyboard/storyboard.mjs <project>`. Nothing else is rendered: no models, no style, no animation. Look at the sheet yourself first and fix what is wrong, starting with the lines it prints (a label over the subtitle, a pointer out of frame) and a subtitle that hides the main subject.
+3. Send the user the sheet's full path, with the one or two shots you are least sure about, and **wait for approval**. Changes go into the numbers, then the sheet is drawn again.
+4. Only after they said yes: `node core/storyboard/storyboard.mjs <project> --approve "<their words>"`. Never approve for them, and never edit `APPROVED.json` by hand. "Don't stop" or "just make it" at the brief is not an approval: show the sheet anyway.
+
+The approved places, sizes and cameras are where the build starts. Shot times may follow the recorded voice without a new approval. Small nudges that the look or the animation asks for are listed at delivery (§11). When a subject moves to another part of the frame, changes size clearly, or is seen from another side, change the storyboard and ask again.
 
 ## 5. Prove the look
 
@@ -63,10 +74,6 @@ Every film gets a shot-by-shot `SCRIPT.md`, written with the `lemo-script` skill
 - **Without characters**: three style frames from the film, one of them the signature shot.
 
 Render them with the real drawing code, not a mock-up, and check them yourself against the `STYLE.md` before going on. **One look round:** fix what the check finds once, re-render, then go on. Anything still off goes into the delivery notes in one line; it does not start another round.
-
-### The storyboard (only if the user asked for one)
-
-Render 6–9 key shots with the real drawing code, tiled into one sheet (`core/render/sheet.py`) with shot number, framing, duration and line under each. Send it with the logline and what you are least sure about, and **wait for approval**. If the user didn't ask for one, don't stop.
 
 ## 6. Sound is half the film
 

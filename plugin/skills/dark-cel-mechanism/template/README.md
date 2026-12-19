@@ -6,7 +6,7 @@ The whole object at both ends, the slow sway and the layered strip-down are wire
 
 ## Start
 
-1. After the script is approved, copy this folder to `$LIB/films/<name>/` (three levels under the library root, because the scripts find `core/` by relative path). Never edit the copy in the skill.
+1. After the script and the storyboard are approved, copy this folder to `$LIB/films/<name>/` (three levels under the library root, because the scripts find `core/` by relative path). Never edit the copy in the skill.
 2. Delete what belongs to the engine film: `SCRIPT.md`, `target/`, `audio/events_v3.json`, and the `.json` files in `audio/voice/draft3/`.
 3. Draw one frame before changing code: `core/render/page.mjs` opens the page and `window.render(t)` draws the film at second `t`.
 

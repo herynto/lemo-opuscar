@@ -112,7 +112,7 @@ A short film whose job is to show the style working, not a full production:
 - **Topic**: the user's own if they give one; otherwise a simple one with movement and a little light (a kite on a windy beach, the first tram of the morning). Not the base demo's story.
 - **Every row of `CHANGES.md` is clearly on screen** at least once, and the native move appears once.
 - Music and sound effects, no voice and no subtitles unless the user asks (a voice is a separate test).
-- Treatment: one structure is enough (no three candidates). The script is still required and still needs the user's approval (AGENTS.md, Workflow), but it may be short. No storyboard. DIRECTOR.md's counts are written for longer films: at this length one real silence and three kinds of camera move are enough.
+- Treatment: one structure is enough (no three candidates). The script is still required and still needs the user's approval (AGENTS.md, Workflow), but it may be short. So is the storyboard, and it needs approval too (DIRECTOR.md §4c). DIRECTOR.md's counts are written for longer films: at this length one real silence and three kinds of camera move are enough.
 - **Checks**, as for any film: DIRECTOR.md §11, with its one fix round (no LemoLab sign-off in the film).
 
 Then save it into `style/`:

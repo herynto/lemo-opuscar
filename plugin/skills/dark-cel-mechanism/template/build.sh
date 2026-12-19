@@ -5,6 +5,7 @@
 set -e
 cd "$(dirname "$0")"; F=$(pwd); LIB=$(cd ../.. && pwd); PY=$LIB/.venv/bin/python; NAME=$(basename "$F"); V=v1; SILENT=$F/render/film_${V}_silent.mp4   # raise V every round
 cd "$LIB"
+node core/storyboard/storyboard.mjs "films/$NAME" --check                       # the storyboard the user approved, unchanged since
 node "$F/render/events.mjs"                                                  # picture -> audio/events_v3.json
 "$PY" "$F/audio/gen_music.py"; "$PY" "$F/audio/gen_sfx_v9.py" | tail -1; "$PY" "$F/audio/gen_mix.py" | tail -1
 "$PY" "$F/audio/check_sync.py"

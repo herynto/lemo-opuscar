@@ -75,7 +75,6 @@ All 99 styles · 全部风格:
    - anything about the topic you can't decide yourself (facts; names, logos or products that must appear);
    - whether they have material of their own: a voice recording or a preferred voice, music, photos, logos, fonts, and for a style built from real material, their own data or scans. If `~/.claude/lemo/lemo-voices/README.md` has a **Saved voices** table, offer those locked narrators first (by character and language): each is a reference take to clone every line from (TECHNIQUE.md §4);
    - the film's language, if it isn't obvious (default: the language they write in or chose, for voice and subtitles);
-   - whether they want to review a storyboard first (default: no);
    - whether they have a script of their own (a production script or narration they wrote): the `lemo-script` skill then checks it instead of writing one;
    - anything missing on their machine: before you ask, run `sh plugin/skills/lemo-opuscar/scripts/setup.sh` from the library root (no arguments: it takes seconds and lists every missing system tool at once) and include what it reports. Start `… setup.sh deps` (core only) in the background, if it isn't already running: it takes a few minutes the first time. Add the voice and music tiers later, only if the film needs them (TECHNIQUE.md §1);
    - for a style marked ✦, how they will make the images, but only when the image check below fails.
@@ -85,8 +84,8 @@ All 99 styles · 全部风格:
    Skip what their request already answers. Wait for the reply, fill every other gap with a sensible default, sum up the brief in a few lines and start. Don't come back with more questions.
 2. **Treatment.** Write `TREATMENT.md` in the project folder (DIRECTOR.md §4), before you open the demo (an Edit & Documentary style gathers its material first: **Treatment first** above).
 3. **Script.** Write `SCRIPT.md` with the `lemo-script` skill, or check the user's own. **Stop and wait for approval**, for every film.
-4. **Look.** Render style frames or a model sheet with the real drawing code and check them against `STYLE.md` (DIRECTOR.md §5).
-5. **Storyboard, only if the user asked for it** (DIRECTOR.md §5). **Stop and wait for approval.** Otherwise don't stop.
+4. **Storyboard.** Draw every shot as plain boxes with `core/storyboard/storyboard.mjs` (DIRECTOR.md §4c): one screenshot, no models, voice or animation. **Stop and wait for approval**, for every film. It can't be skipped: no final recording, look frame or page before it (the script's listen draft is fine), and `video.mjs` refuses a film without it.
+5. **Look.** Render style frames or a model sheet with the real drawing code and check them against `STYLE.md` (DIRECTOR.md §5).
 6. **Produce.** Voice → check → score (can run in parallel) → animation → mix → render (TECHNIQUE.md).
 7. **Self-check and deliver** (DIRECTOR.md §11).
 

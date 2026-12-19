@@ -88,7 +88,7 @@ Your own styles in `~/.claude/lemo/lemo-my-styles/` stay through updates and uni
 
 Not sure yet? With the skill installed, type `/lemo-opuscar:lemo-opuscar` and nothing else. It asks which language to use, then what you'd like to do: a film in a library style, [make a style your own](#make-a-style-your-own), or a film in a style you've saved.
 
-It asks you once, up front: anything it can't decide about your topic; whether you have your own **voice, music or other material**; whether you want to see a **storyboard** first (say yes and it also stops to show you the key shots in the real style). Every film stops once for your approval of its **script**, shot by shot with the narration, before anything is built; after that, unless you asked for the storyboard, it goes straight to the finished film.
+It asks you once, up front: anything it can't decide about your topic; and whether you have your own **voice, music or other material**. Every film then stops twice for your approval before anything is built: first its **script**, shot by shot with the narration, then a **storyboard** that shows every shot as plain boxes, so you can judge position, size and framing. After that it goes straight to the finished film.
 
 Then the agent reads three guides and works like a small studio:
 

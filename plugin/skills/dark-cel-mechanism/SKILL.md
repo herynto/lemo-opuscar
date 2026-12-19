@@ -18,13 +18,14 @@ This skill adds to lemo-opuscar's own workflow (`AGENTS.md`, `DIRECTOR.md`, `TEC
 
 1. **Brief and treatment** as in `AGENTS.md`. Offer the saved narrator.
 2. **Bill of materials:** list the object's parts down to the smallest unit (rings, pins, clips, bolts, links, teeth), with material, colour role, and whether each survives the cut.
-3. **Script** (`lemo-script` skill), planned at 3.2 words a second over the film. Its timecodes are a plan; the recorded word times replace them.
-4. **Voice:** record every line and the loop line. Send the script, the full narration and a loop test together, and stop: the user approves the words by reading and the voice by ear. Measurements did not predict what the user liked.
-5. **Look:** copy `template/` into the film's folder, model the new parts, and make stills of the whole closed object, and of one large, one medium and one small part. Compare them with `template/target/`; go on only when they match its detail and finish.
-6. **Animation,** scheduled from the recorded word times.
-7. **Sound effects and music** from the picture's event list, then mix.
-8. **The gate** (below). No full render before it is closed.
-9. **Render,** then the checks in `references/values.md` on the finished file, then deliver. Say what has only been measured and not watched or heard.
+3. **Script** (`lemo-script` skill), planned at 3.2 words a second over the film. Its timecodes are a plan; the recorded word times replace them. Stop: the user approves the words.
+4. **Storyboard** (`DIRECTOR.md` §4c), never skipped: every shot as boxes at the parts' real size, from the bill of materials, through the planned camera, with `fov` 22, `targetRow` 850 and `subtitleArea` `[60, 1090, 960, 150]`. Stop: the user approves the places. Carry the approved views into `shots.js` as the first camera holds: target, distance and elevation as they are, azimuth as 90 minus the storyboard's `az` (the template counts it from +x).
+5. **Voice:** record every line and the loop line. Send the full narration and a loop test together, and stop: the user approves the voice by ear. Measurements did not predict what the user liked.
+6. **Look:** copy `template/` into the film's folder, model the new parts, and make stills of the whole closed object, and of one large, one medium and one small part. Compare them with `template/target/`; go on only when they match its detail and finish.
+7. **Animation,** scheduled from the recorded word times.
+8. **Sound effects and music** from the picture's event list, then mix.
+9. **The gate** (below). No full render before it is closed.
+10. **Render,** then the checks in `references/values.md` on the finished file, then deliver. Say what has only been measured and not watched or heard.
 
 Heavy work runs in subagents. Each round writes a new `-vN.mp4` and keeps the old files.
 

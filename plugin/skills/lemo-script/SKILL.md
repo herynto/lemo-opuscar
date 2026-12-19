@@ -5,7 +5,7 @@ description: Write or check the shot-by-shot production script (SCRIPT.md) for a
 
 # lemo-script
 
-A production script fixes, shot by shot, what is shown, said, written and heard before anything is built. It is a mandatory stop: no look frame, page or recording starts until the user has approved `SCRIPT.md`.
+A production script fixes, shot by shot, what is shown, said, written and heard before anything is built. It is a mandatory stop: no storyboard, look frame, page or recording starts until the user has approved `SCRIPT.md`.
 
 ## Where things are
 
@@ -15,7 +15,7 @@ A production script fixes, shot by shot, what is shown, said, written and heard 
 
 ## When it runs
 
-- Workflow step 3 (Script) of `$LIB/AGENTS.md`: after `TREATMENT.md` is written, before Look.
+- Workflow step 3 (Script) of `$LIB/AGENTS.md`: after `TREATMENT.md` is written, before the storyboard.
 - On its own, whenever the user asks for a script or brings one to check.
 
 ## Reads
@@ -36,7 +36,7 @@ A production script fixes, shot by shot, what is shown, said, written and heard 
 5. Build **Summary** and **Notes for editor** from the shot blocks. Never write them separately: they are views of the same shots.
 6. Write **Script → In this style**: one row per distinct direction used in the shots (every lens, light, move and transition value, and every effect), the shots it appears in, and how this style renders it, quoting the `STYLE.md` section. Where the style cannot do a direction (transparency, lens blur, a fade the style forbids), say what replaces it. On-screen text and labels use the film's language even when the style's `STYLE.md` shows labels in another language: that language describes the demo (`$LIB/AGENTS.md`, "Style and story": "The language on screen is the film's too").
 7. Write **Full narration**, each line followed by its delivery note in brackets, then run the **Checks** and write the results table. Fix any failure in the shot blocks and rebuild steps 5-6 before showing it. A check that cannot pass is listed under **Known flaws**.
-8. **Stop for approval.** First make a listen draft: the **Full narration** spoken by the film's chosen voice (`$LIB/TECHNIQUE.md` §4), one take per shot line, joined with the planned pauses and no music, saved as `<project>/audio/narration_draft.wav`. It is for judging how the words sound, not the final recording. Run both take checks on it first (`$LIB/TECHNIQUE.md` §4): the words (`asr_check.py`) and the voice (`voice_check.py`: the same speaker in every take, no sag over the film). One take in another voice ruins the draft for the listener, however good the script. If the chosen voice can't run, use any engine that speaks the language and say which. Measure each line's real length in the draft: where a line no longer fits its shot, re-time the shots on the bar grid or trim words, so the script the user approves is timed to the voice that will speak it. Give the user its path: a narration is approved by ear, not by reading. Then show the user the summary table, the full narration, the check results and the one or two points you are least sure about. Wait. Changes go back into the shot blocks, then steps 5-7 run again. On approval write `Approved: <YYYY-MM-DD>` in the header. Look does not start before that line is there.
+8. **Stop for approval.** First make a listen draft: the **Full narration** spoken by the film's chosen voice (`$LIB/TECHNIQUE.md` §4), one take per shot line, joined with the planned pauses and no music, saved as `<project>/audio/narration_draft.wav`. It is for judging how the words sound, not the final recording. Run both take checks on it first (`$LIB/TECHNIQUE.md` §4): the words (`asr_check.py`) and the voice (`voice_check.py`: the same speaker in every take, no sag over the film). One take in another voice ruins the draft for the listener, however good the script. If the chosen voice can't run, use any engine that speaks the language and say which. Measure each line's real length in the draft: where a line no longer fits its shot, re-time the shots on the bar grid or trim words, so the script the user approves is timed to the voice that will speak it. Give the user its path: a narration is approved by ear, not by reading. Then show the user the summary table, the full narration, the check results and the one or two points you are least sure about. Wait. Changes go back into the shot blocks, then steps 5-7 run again. On approval write `Approved: <YYYY-MM-DD>` in the header. The storyboard (`$LIB/DIRECTOR.md` §4c), the next stop, does not start before that line is there.
 9. **After approval.** Any later change goes back into `SCRIPT.md` first. A change to narration, on-screen text, facts or structure (shots added, cut or reordered) needs the user's approval again: show what changed and update the `Approved:` date. Timing-only nudges (a shot a few frames longer, a subtitle moved to the spoken word) keep the date and are listed at delivery (`$LIB/DIRECTOR.md` §11).
 
 ## Steps (the user brings a script)
