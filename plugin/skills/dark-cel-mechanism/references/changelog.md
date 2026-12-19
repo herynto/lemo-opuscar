@@ -157,3 +157,12 @@ Source film: `films/elevator`, 2026-12-19. v2 added the whole object, the slow s
 - **Change:** the gate in `SKILL.md`, with `render/gate.mjs` (full-size stills, subtitle contrast, the closed review) and `audio/key_hits.py` (a floor for important sounds). `build.sh` stops before the full render until the review is closed.
 - **Limits:** set from two films. The approved engine film v17 passes the subtitle limit (worst line 38 %); the elevator's hook fails it (42 %).
 - **Status:** asked for by the user (2026-12-19); not yet used on a new film.
+
+## Storyboard before the voice
+
+Rule for every film, 2026-12-19.
+
+- **User:** every video must go through a cheap storyboard with minimal rendering, which can't be skipped, so that positions can be pictured before production.
+- **Cause:** positions were first seen in the look stills, after the voice was recorded and parts were modelled.
+- **Change:** step 4 in `SKILL.md`, drawn with `core/storyboard/`; `build.sh` and `core/render/video.mjs` stop without the user's approval.
+- **Status:** the format was approved on a sample of the air conditioner film (`core/storyboard/example.json`); not yet used on a new film.

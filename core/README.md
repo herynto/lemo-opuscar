@@ -27,12 +27,31 @@ Sizes are in TECHNIQUE.md §1.
 
 The viewport is 1920×1080 at device scale 1, or `--size WxH`. `--q 'k=v&…'` reaches the page as `location.search`. A page error, or an HTTP error on a script, module or the page, stops the tool (exit 1). Other missing files (fetch, images, fonts) print `optional file missing: <URL>` and the tool carries on. The tools wait up to 180 s for `window.READY`.
 
+## Storyboard
+
+| Command | What it does |
+|---|---|
+| `node core/storyboard/storyboard.mjs <film>` | draws `<film>/storyboard/storyboard.json` as `sheet-1.jpg`, `sheet-2.jpg` …: every shot as plain boxes, one screenshot a page. Prints label problems; stops when a `### Shot NN` of `SCRIPT.md` has no frame |
+| `… --approve "<the user's words>"` | writes `APPROVED.json`; only after the user said yes to the sheet. Refuses when the sheet is older than the JSON |
+| `… --check` | exit 1 without a valid approval. `video.mjs` runs the same check and has no option to skip it; only the library's demos in `styles/` are exempt. Any change but a shot's `time` ends the approval |
+
+`storyboard.json` ([`example.json`](storyboard/example.json) is a whole film):
+
+| Field | Meaning |
+|---|---|
+| `title`, `frame`, `subtitleArea` | name; `[width, height]`; `[x, y, w, h]` in frame pixels |
+| `fov`, `targetRow` | 3D only: vertical field of view in degrees (22), and the pixel row the camera target sits on (the middle) |
+| `shots[]`: `id`, `time`, `see`, `camera`, `subtitle` | `"7a"` is the first frame of shot 7; `see` says what the viewer sees, `camera` the move; ` / ` breaks a subtitle or label into lines |
+| `view` | 3D only: `{target: [x, y, z], dist, az, el}`, y up, azimuth from +z toward +x, degrees |
+| `shapes[]` | listed back to front. 3D: `box: [x0, x1, y0, y1, z0, z1]` or `cyl: [axis, cx, cy, cz, radius, length]`. Flat: `rect: [x, y, w, h]` or `ellipse: [cx, cy, rx, ry]` in frame pixels. `main: true` is the subject; `color` (`#rrggbb`) is optional |
+| `labels[]` | `{text, x, y, at}`: the box's top left corner in pixels, and the point it names (3D or pixels) |
+
 ## Render
 
 | Command | What it does |
 |---|---|
 | `node core/render/still.mjs <demo> <t> [<t> …] [--range a:b:step] [--prefix t_] [--out dir]` | review stills as JPEGs (default `<demo>/stills/t_<t>.jpg`) |
-| `node core/render/video.mjs <demo> [--fps 24] [--workers 3] [--out <demo>/out/video.mp4]` | every frame to a video; up to 6 workers for a single render. Each parallel version needs its own `--out` |
+| `node core/render/video.mjs <demo> [--fps 24] [--workers 3] [--out <demo>/out/video.mp4]` | every frame to a video, once the film's storyboard is approved; up to 6 workers for a single render. Each parallel version needs its own `--out` |
 | `node core/render/events.mjs <demo> [--out <file>]` | export `{dur, ev}` to `<demo>/events.json` |
 | `node core/render/readcheck.mjs <demo> [--step 0.04] [--latin-cps 15] [--cjk-cps 4.5] [--pad 1.5] [--min 1.5]` | reading-time check (below) |
 | `.venv/bin/python core/render/sheet.py out.jpg img… [--cols 4] [--w 480]` | contact sheet |

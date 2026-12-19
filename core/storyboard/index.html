@@ -1,0 +1,63 @@
+<!doctype html><meta charset="utf-8"><title>Storyboard</title>
+<style>body{margin:0;background:#101014}canvas{display:block}</style><canvas id="sheet"></canvas>
+<script>
+// Draws one page of a storyboard (called by storyboard.mjs). Shapes are painted in the order they are listed: back to front.
+const MAIN = '#e3b23c', OTHER = '#8a8a98', BLUE = '#6fb7ff', FONT = 'Inter,Helvetica,Arial,"PingFang SC","Noto Sans CJK SC",sans-serif', cv = document.getElementById('sheet'), g = cv.getContext('2d');
+const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const text = (s, x, y, size, col, al = 'left', w = 600) => { g.font = `${w} ${size}px ${FONT}`; g.fillStyle = col; g.textAlign = al; g.fillText(s, x, y); };
+// y up; azimuth from +z toward +x, elevation up, in degrees; the target sits in the middle of the width, on row `row`
+function view({ target, dist, az, el }, W, H, fov, row) {
+  az *= Math.PI / 180; el *= Math.PI / 180; const F = H / 2 / Math.tan(fov * Math.PI / 360), n = [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)], r = [Math.cos(az), 0, -Math.sin(az)], u = cross(n, r), eye = target.map((v, i) => v + dist * n[i]);
+  return { eye, at: q => { const v = sub(q, eye), z = -dot(v, n); return z < dist * .02 ? null : [W / 2 + dot(v, r) * F / z, row - dot(v, u) * F / z]; } };
+}
+function faces(o) {
+  if (o.box) { const [a, b, c, d, e, f] = o.box; return [[[a, c, f], [b, c, f], [b, d, f], [a, d, f]], [[b, c, e], [a, c, e], [a, d, e], [b, d, e]], [[b, c, f], [b, c, e], [b, d, e], [b, d, f]], [[a, c, e], [a, c, f], [a, d, f], [a, d, e]], [[a, d, f], [b, d, f], [b, d, e], [a, d, e]], [[a, c, e], [b, c, e], [b, c, f], [a, c, f]]]; }
+  const [ax, x, y, z, r, L] = o.cyl, N = 24, A = [], B = [], out = [];
+  const pt = (i, s) => { const c = r * Math.cos(i / N * 2 * Math.PI), q = r * Math.sin(i / N * 2 * Math.PI), h = s * L / 2; return ax === 'y' ? [x + q, y + h, z + c] : ax === 'x' ? [x + h, y + c, z + q] : [x + c, y + q, z + h]; };
+  for (let i = 0; i < N; i++) { A.push(pt(i, 1)); B.unshift(pt(i, -1)); const f = [pt(i, -1), pt(i + 1, -1), pt(i + 1, 1), pt(i, 1)]; f.side = 1; out.push(f); }
+  return [...out, A, B];
+}
+function solid(o, C, base) {
+  for (const f of faces(o)) {
+    const n = cross(sub(f[1], f[0]), sub(f[2], f[0])); if (dot(n, sub(C.eye, f[0])) <= 0) continue;
+    const P = f.map(C.at); if (P.includes(null)) continue;
+    const l = Math.hypot(...n), k = .72 + .28 * Math.abs(n[1] / l) + .12 * n[2] / l;
+    g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+    g.fillStyle = `rgb(${[1, 3, 5].map(i => Math.min(255, parseInt(base.slice(i, i + 2), 16) * k | 0))})`; g.fill();
+    g.strokeStyle = f.side ? g.fillStyle : '#101014'; g.lineWidth = f.side ? 1.5 : 3; g.stroke();
+  }
+}
+function shot(s, X, Y, o, warn) {
+  const [W, H] = o.frame, Z = o.subtitleArea, C = s.view && view(s.view, W, H, o.fov || 22, o.targetRow ?? H / 2), hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3], U = W / o.tw / 3;   // U: text unit, the same size on every sheet
+  g.save(); g.translate(X, Y); g.beginPath(); g.rect(0, 0, o.tw, o.th); g.clip(); g.fillStyle = '#24242b'; g.fillRect(0, 0, o.tw, o.th); g.scale(o.tw / W, o.tw / W); g.lineJoin = 'round';
+  for (const q of s.shapes) {
+    const base = q.color || (q.main ? MAIN : OTHER); if (q.box || q.cyl) { solid(q, C, base); continue; }
+    g.beginPath(); q.rect ? g.rect(...q.rect) : g.ellipse(...q.ellipse, 0, 0, 7); g.fillStyle = base; g.fill(); g.strokeStyle = '#101014'; g.lineWidth = 3 * U; g.stroke();
+  }
+  if (Z && s.subtitle) {
+    g.fillStyle = 'rgba(16,16,20,.6)'; g.fillRect(...Z); g.setLineDash([14 * U, 12 * U]); g.strokeStyle = BLUE; g.lineWidth = 3 * U; g.strokeRect(...Z); g.setLineDash([]);
+    const L = s.subtitle.split(' / '), size = Math.min(50 * U, Z[3] / L.length * .8); L.forEach((t, i) => text(t, Z[0] + Z[2] / 2, Z[1] + Z[3] / 2 + (i - (L.length - 1) / 2) * size * 1.2 + size * .35, size, '#fff', 'center', 800));
+  }
+  for (const l of s.labels || []) {
+    const ls = l.text.split(' / '), F = 36 * U; g.font = `600 ${F}px ${FONT}`; const w = Math.max(...ls.map(t => g.measureText(t).width)) + F, h = (ls.length * 1.22 + .6) * F, x = Math.min(l.x, W - w - 10 * U), y = l.y;
+    const p = l.at && (l.at.length === 3 ? C?.at(l.at) : l.at);
+    if (p) {
+      const a = [x + w / 2, y + (p[1] > y ? h : 0)]; g.strokeStyle = g.fillStyle = BLUE; g.lineWidth = 5 * U; g.beginPath(); g.moveTo(...a); g.lineTo(...p); g.stroke(); g.beginPath(); g.arc(...p, 10 * U, 0, 7); g.fill();
+      if (p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H) warn.push(`shot ${s.id}: "${l.text}" points outside the frame`);
+      if (Z && s.subtitle) for (let i = 0; i <= 40; i++) if (hit([a[0] + (p[0] - a[0]) * i / 40, a[1] + (p[1] - a[1]) * i / 40, 1, 1], Z)) { warn.push(`shot ${s.id}: the line of "${l.text}" runs into the subtitle`); break; }
+    }
+    if (Z && s.subtitle && hit([x, y, w, h], Z)) warn.push(`shot ${s.id}: "${l.text}" covers the subtitle`);
+    g.fillStyle = '#101014'; g.fillRect(x, y, w, h); g.strokeStyle = BLUE; g.lineWidth = 3 * U; g.strokeRect(x, y, w, h); ls.forEach((t, i) => text(t, x + F / 2, y + F * 1.22 * (i + 1), F, '#dcecff'));
+  }
+  g.restore();
+  text(s.id, X, Y + o.th + 32, 28, MAIN, 'left', 800); text(s.time, X + o.tw, Y + o.th + 32, 20, '#fff', 'right'); text(s.see, X, Y + o.th + 62, 18, '#fff'); text('Camera: ' + s.camera, X, Y + o.th + 88, 17, '#a5a5b3', 'left', 400);
+}
+window.draw = o => {
+  cv.width = o.w; cv.height = o.h; g.fillStyle = '#101014'; g.fillRect(0, 0, o.w, o.h); const warn = [];
+  text(`STORYBOARD ${o.page} · ${o.title || ''}`, 40, 46, 30, '#fff', 'left', 800);
+  let x = 40; for (const [c, t] of [[MAIN, 'main subject'], [OTHER, 'other parts'], [BLUE, 'labels and subtitle area']]) { g.fillStyle = c; g.fillRect(x, 64, 18, 18); text(t, x + 26, 79, 17, '#fff'); x += g.measureText(t).width + 56; }
+  text('Place, size and framing only: style, detail and light come in the look step.', x, 79, 17, '#a5a5b3', 'left', 400);
+  o.shots.forEach((s, i) => shot(s, 40 + i % o.cols * (o.tw + 30), 110 + Math.floor(i / o.cols) * o.rowH, o, warn)); return warn;
+};
+window.READY = true;
+</script>
